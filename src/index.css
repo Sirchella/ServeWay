@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html, body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img, svg, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Custom scrollbar for editorial look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080D1F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E2942;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C85A32;
+}
+
+/* High-Translucency Glassmorphism Fixed Navbar */
+.glass-navbar {
+  background: rgba(11, 19, 43, 0.62) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.6) !important;
+}
+
+.glass-navbar-light {
+  background: rgba(255, 255, 255, 0.75) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(11, 19, 43, 0.1) !important;
+  box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.08) !important;
+}
+
+.glass-panel {
+  background: rgba(19, 29, 59, 0.72);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+}
+
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(11, 19, 43, 0.08);
+  box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.06);
+}
+
+.glass-card {
+  background: rgba(15, 23, 42, 0.75);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card-hover:hover {
+  background: rgba(23, 33, 65, 0.85);
+  border-color: rgba(200, 90, 50, 0.4);
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.6), 0 0 20px -5px rgba(200, 90, 50, 0.2);
+  transform: translateY(-4px);
+}
+
+/* Ambient glow nodes */
+.glow-rust {
+  box-shadow: 0 0 30px -5px rgba(200, 90, 50, 0.35);
+}
+
+.glow-navy {
+  box-shadow: 0 10px 30px -10px rgba(11, 19, 43, 0.8);
+}
+
+/* Moving Mini Car Animation */
+@keyframes driveMini {
+  0% { transform: translateX(-3px) translateY(0); }
+  50% { transform: translateX(4px) translateY(-1px); }
+  100% { transform: translateX(-3px) translateY(0); }
+}
+
+.animate-drive-mini {
+  animation: driveMini 1.1s ease-in-out infinite;
+}
+
+/* Ticker Marquee Keyframe */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Moving Cargo Keyframes Animations */
+@keyframes flightEast {
+  0% { transform: translateX(-20vw); }
+  100% { transform: translateX(115vw); }
+}
+
+@keyframes flightDiagonal {
+  0% { transform: translate(-20vw, 15vh); }
+  100% { transform: translate(115vw, -25vh); }
+}
+
+@keyframes driveEast {
+  0% { transform: translateX(-15vw); }
+  100% { transform: translateX(115vw); }
+}
+
+@keyframes driveWest {
+  0% { transform: translateX(115vw); }
+  100% { transform: translateX(-15vw); }
+}
+
+@keyframes sailEast {
+  0% { transform: translateX(-20vw); }
+  100% { transform: translateX(115vw); }
+}
+
+.animate-flight-east {
+  animation: flightEast 22s linear infinite;
+}
+
+.animate-flight-diagonal {
+  animation: flightDiagonal 28s linear infinite;
+  animation-delay: 4s;
+}
+
+.animate-drive-east {
+  animation: driveEast 18s linear infinite;
+  animation-delay: 2s;
+}
+
+.animate-drive-west {
+  animation: driveWest 24s linear infinite;
+  animation-delay: 6s;
+}
+
+.animate-sail-east {
+  animation: sailEast 36s linear infinite;
+  animation-delay: 1s;
+}
+
+/* Responsive Touch Target Overrides */
+@media (max-width: 640px) {
+  .MuiButton-root {
+    min-height: 44px;
+  }
+}

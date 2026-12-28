@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Container, Typography, Alert, CircularProgress, Paper, Button } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -34,6 +34,30 @@ export const TrackingPage: React.FC = () => {
     }, 3000);
     return () => clearInterval(interval);
   }, [isSimulatingLive, currentShipment, dispatch]);
+
+  const notifiedCloseRef = useRef<string | null>(null);
+  const isCloseBy =
+    Boolean(currentShipment) &&
+    currentShipment?.status !== 'Delivered' &&
+    currentShipment?.status !== 'Exception' &&
+    (currentShipment?.status === 'Out for Delivery' || (currentShipment?.routeProgress ?? 0) >= 75);
+
+  useEffect(() => {
+    if (!isCloseBy || !currentShipment) return;
+    if (notifiedCloseRef.current === currentShipment.trackingNumber) return;
+    try {
+      const subs = JSON.parse(localStorage.getItem('serveway_alert_subs') || '{}');
+      if (subs[currentShipment.trackingNumber] && 'Notification' in window && Notification.permission === 'granted') {
+        notifiedCloseRef.current = currentShipment.trackingNumber;
+        new Notification('ServeWay: Your Package Is Close By!', {
+          body: `${currentShipment.trackingNumber} is Out for Delivery (${currentShipment.speedLabel || 'Approaching your stop'}).`,
+          icon: '/favicon.svg',
+        });
+      }
+    } catch {
+      // ignore notification errors
+    }
+  }, [isCloseBy, currentShipment]);
 
   const handleSearchSubmit = (id: string) => {
     dispatch(searchShipment(id));
@@ -87,6 +111,33 @@ export const TrackingPage: React.FC = () => {
           <div className="space-y-8 max-w-6xl mx-auto">
             {/* Live WebSocket Simulation Control Bar */}
             <LiveSimulationToggle />
+
+            {/* Driver Close By / Arriving Soon Alert Banner */}
+            {isCloseBy && currentShipment && (
+              <Alert
+                severity="info"
+                sx={{
+                  backgroundColor: 'rgba(200, 90, 50, 0.14)',
+                  color: '#FDBA74',
+                  border: '1px solid rgba(200, 90, 50, 0.45)',
+                }}
+                action={
+                  <Button
+                    component="a"
+                    href="https://wa.me/14439622122"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    color="inherit"
+                    size="small"
+                    variant="outlined"
+                  >
+                    Message Dispatch
+                  </Button>
+                }
+              >
+                <strong>Your Package Is Close By!</strong> {currentShipment.trackingNumber} is out for final delivery ({currentShipment.routeProgress ?? 80}% complete).
+              </Alert>
+            )}
 
             {/* Exception / Customs Hold Alert Banner */}
             {currentShipment.status === 'Exception' && (

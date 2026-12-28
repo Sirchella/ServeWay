@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { Paper, Typography, Button, Snackbar, Alert, Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem } from '@mui/material';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -21,11 +22,25 @@ export const ShipmentDetailsCard: React.FC<ShipmentDetailsCardProps> = ({ shipme
   const { t } = useTranslation();
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [alertsEnabled, setAlertsEnabled] = useState(false);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [alertEmail, setAlertEmail] = useState('');
+  const [alertPhone, setAlertPhone] = useState('');
   const [instOpen, setInstOpen] = useState(false);
   const [deliveryOption, setDeliveryOption] = useState('Leave at Receiving Dock / Front Gate');
   const [gateNote, setGateNote] = useState('');
   const themeMode = useAppSelector((state) => state.ui.themeMode);
   const isDark = themeMode === 'dark';
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const subs = JSON.parse(localStorage.getItem('serveway_alert_subs') || '{}');
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setAlertsEnabled(Boolean(subs[shipment.trackingNumber]));
+    } catch {
+      setAlertsEnabled(false);
+    }
+  }, [shipment.trackingNumber]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -55,9 +70,48 @@ export const ShipmentDetailsCard: React.FC<ShipmentDetailsCardProps> = ({ shipme
   };
 
   const handleToggleAlerts = () => {
-    const next = !alertsEnabled;
-    setAlertsEnabled(next);
-    setToastMsg(next ? 'SMS & Email status alerts enabled for this shipment.' : 'Status alerts paused.');
+    if (alertsEnabled) {
+      try {
+        const subs = JSON.parse(localStorage.getItem('serveway_alert_subs') || '{}');
+        delete subs[shipment.trackingNumber];
+        localStorage.setItem('serveway_alert_subs', JSON.stringify(subs));
+      } catch {
+        // ignore
+      }
+      setAlertsEnabled(false);
+      setToastMsg('Status & proximity alerts paused.');
+      return;
+    }
+    setAlertOpen(true);
+  };
+
+  const handleSaveAlerts = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        // ignore permission errors
+      }
+    }
+    const payload = {
+      trackingNumber: shipment.trackingNumber,
+      email: alertEmail.trim(),
+      phone: alertPhone.trim(),
+    };
+    try {
+      const subs = JSON.parse(localStorage.getItem('serveway_alert_subs') || '{}');
+      subs[shipment.trackingNumber] = payload;
+      localStorage.setItem('serveway_alert_subs', JSON.stringify(subs));
+    } catch {
+      // ignore
+    }
+    axios.post('/api/alerts', payload, { timeout: 2000 }).catch(() => {
+      // ignore offline
+    });
+    setAlertsEnabled(true);
+    setAlertOpen(false);
+    setToastMsg('Proximity & arrival alerts enabled! You will be notified when your package is close by.');
   };
 
   const handleSaveInstructions = (e: React.FormEvent) => {
@@ -212,6 +266,53 @@ export const ShipmentDetailsCard: React.FC<ShipmentDetailsCardProps> = ({ shipme
           <span className="font-bold text-[#C85A32] text-sm">{shipment.estimatedDelivery}</span>
         </div>
       </div>
+
+      <Dialog
+        open={alertOpen}
+        onClose={() => setAlertOpen(false)}
+        maxWidth="xs"
+        fullWidth
+        slotProps={{
+          paper: {
+            sx: {
+              backgroundColor: isDark ? '#131D3B' : '#FFFFFF',
+              color: isDark ? '#F8FAFC' : '#0B132B',
+              borderRadius: 3,
+              p: 1,
+            },
+          },
+        }}
+      >
+        <DialogTitle className="font-editorial font-bold">Get Close-By & Arrival Alerts</DialogTitle>
+        <form onSubmit={handleSaveAlerts}>
+          <DialogContent className="space-y-4">
+            <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              Receive a notification when <strong>{shipment.trackingNumber}</strong> is Out for Delivery / close by.
+            </p>
+            <TextField
+              fullWidth
+              type="email"
+              label="Email Address"
+              required={!alertPhone.trim()}
+              value={alertEmail}
+              onChange={(e) => setAlertEmail(e.target.value)}
+            />
+            <TextField
+              fullWidth
+              label="Phone / WhatsApp Number (Optional)"
+              placeholder="+1 (555) 000-0000"
+              value={alertPhone}
+              onChange={(e) => setAlertPhone(e.target.value)}
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setAlertOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="contained" sx={{ backgroundColor: '#C85A32' }}>
+              Enable Alerts
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
 
       <Dialog
         open={instOpen}

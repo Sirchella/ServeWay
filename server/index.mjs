@@ -270,6 +270,16 @@ export function createAppServer() {
         return sendJson(res, 201, { subscribed: true, email: body.email });
       }
 
+      if (pathname === '/api/alerts' && req.method === 'POST') {
+        const body = await readBody(req);
+        const db = readDb();
+        db.alerts = db.alerts || [];
+        const record = { ...body, subscribedAt: new Date().toISOString() };
+        db.alerts.unshift(record);
+        writeDb(db);
+        return sendJson(res, 201, record);
+      }
+
       if (pathname.startsWith('/api/')) {
         return sendJson(res, 404, { error: 'API endpoint not found' });
       }

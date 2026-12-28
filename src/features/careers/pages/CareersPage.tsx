@@ -133,7 +133,7 @@ export const CareersPage: React.FC = () => {
   return (
     <div className="py-16 bg-linear-to-b from-[#0B132B] via-[#0F1938] to-[#0B132B] min-h-[85vh] relative overflow-hidden">
       {/* Background Page Visual */}
-      <div className="absolute top-0 right-0 w-full h-96 bg-cover bg-center opacity-15 pointer-events-none" style={{ backgroundImage: `url('/pg-careers.png')` }} />
+      <div className="absolute top-0 right-0 w-full h-96 bg-cover bg-center opacity-15 pointer-events-none" style={{ backgroundImage: `url('/pg-careers.webp')` }} />
 
       <Container maxWidth="xl" className="relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-16">

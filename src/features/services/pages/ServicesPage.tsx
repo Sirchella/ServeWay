@@ -46,7 +46,7 @@ export const ServicesPage: React.FC = () => {
       {/* Background Page Visual Overlay */}
       <div
         className="absolute top-0 right-0 w-full h-125 bg-cover bg-center opacity-25 mix-blend-luminosity pointer-events-none"
-        style={{ backgroundImage: `url('/pg-services.png')` }}
+        style={{ backgroundImage: `url('/pg-services.webp')` }}
       />
       <div className="absolute top-0 inset-x-0 h-125 bg-linear-to-b from-[#0B132B]/60 via-transparent to-[#0B132B] pointer-events-none" />
 
@@ -69,7 +69,7 @@ export const ServicesPage: React.FC = () => {
           <Paper className="rounded-3xl overflow-hidden border border-slate-800 shadow-2xl relative group glass-panel">
             <div className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden">
               <img
-                src="/pg-services.png"
+                src="/pg-services.webp"
                 alt="Worldwide Logistics & Freight Infrastructure"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />

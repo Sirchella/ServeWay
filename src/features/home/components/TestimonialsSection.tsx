@@ -12,7 +12,7 @@ export const TestimonialsSection: React.FC = () => {
         'ServeWay transformed our transatlantic supply chain. Their real-time telemetry and ocean reefer monitoring eliminated perishability risk completely for our pharmaceutical shipments.',
       author: 'Dr. Helena Vance',
       role: 'VP of Global Logistics, BioPharma Alliance',
-      avatar: '/office-woman-avatar.png',
+      avatar: '/office-woman-avatar.webp',
       rating: 5,
       location: 'Geneva, Switzerland',
     },

@@ -27,7 +27,7 @@ export const AboutPage: React.FC = () => {
   ];
 
   const leadership = [
-    { name: 'Elena Rostova', role: 'Chief Executive Officer', avatar: '/office-woman-avatar.png' },
+    { name: 'Elena Rostova', role: 'Chief Executive Officer', avatar: '/office-woman-avatar.webp' },
     { name: 'Marcus Vance', role: 'Head of Global Operations', avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80' },
     { name: 'Dr. Hiroshi Tanaka', role: 'VP of Telematics Engineering', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80' },
   ];
@@ -35,7 +35,7 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="py-16 bg-linear-to-b from-[#0B132B] via-[#0F1938] to-[#0B132B] min-h-[85vh] relative overflow-hidden">
       {/* Background Page Visual */}
-      <div className="absolute top-0 right-0 w-full h-96 bg-cover bg-center opacity-15 pointer-events-none" style={{ backgroundImage: `url('/pg-about.png')` }} />
+      <div className="absolute top-0 right-0 w-full h-96 bg-cover bg-center opacity-15 pointer-events-none" style={{ backgroundImage: `url('/pg-about.webp')` }} />
 
       <Container maxWidth="xl" className="relative z-10">
         {/* Editorial Brand Header */}

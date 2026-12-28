@@ -31,7 +31,7 @@ export const HeroSection: React.FC = () => {
       {/* Editorial Shipping Background Image Visual */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25 mix-blend-luminosity pointer-events-none scale-105 transition-transform duration-1000"
-        style={{ backgroundImage: `url('/hero-shipping-bg.png')` }}
+        style={{ backgroundImage: `url('/hero-shipping-bg.webp')` }}
       />
 
       {/* Animated Cargo Background Visual Layer */}

@@ -25,7 +25,7 @@ export const ExpressServicePage: React.FC = () => {
         <div className="max-w-5xl mx-auto mb-12">
           <Paper className="rounded-3xl overflow-hidden border border-slate-800 shadow-2xl glass-panel">
             <div className="h-72 sm:h-96 w-full relative">
-              <img src="/srv-ev-van.png" alt="Express Delivery Fleet" className="w-full h-full object-cover" />
+              <img src="/srv-ev-van.webp" alt="Express Delivery Fleet" className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-linear-to-t from-[#0B132B] via-[#0B132B]/40 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
                 <div>

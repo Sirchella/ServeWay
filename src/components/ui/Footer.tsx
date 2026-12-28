@@ -62,13 +62,13 @@ export const Footer: React.FC = () => {
             </p>
 
             {/* Operational Status Pill */}
-            <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide backdrop-blur-md shadow-xs max-w-full flex-wrap ${
+            <div className={`inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl sm:rounded-full text-xs font-medium tracking-wide backdrop-blur-md shadow-xs max-w-full ${
               isDark
                 ? 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-300'
                 : 'bg-emerald-50 border border-emerald-200 text-emerald-800'
             }`}>
               <CheckCircleIcon fontSize="small" className="text-emerald-400 text-sm shrink-0" />
-              <span>{t('footer.operational')}</span>
+              <span className="leading-snug">{t('footer.operational')}</span>
             </div>
           </div>
 

@@ -27,7 +27,7 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center pt-12 pb-24 overflow-hidden bg-linear-to-b from-[#0B132B] via-[#0F1938] to-[#0B132B]">
+    <section className="relative min-h-[85dvh] flex items-center justify-center pt-10 sm:pt-12 pb-20 sm:pb-24 overflow-x-clip bg-linear-to-b from-[#0B132B] via-[#0F1938] to-[#0B132B]">
       {/* Editorial Shipping Background Image Visual */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25 mix-blend-luminosity pointer-events-none scale-105 transition-transform duration-1000"

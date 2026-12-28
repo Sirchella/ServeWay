@@ -10,7 +10,7 @@ export const MainLayout: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col selection:bg-[#C85A32] selection:text-white transition-colors ${
+      className={`min-h-dvh w-full max-w-full overflow-x-clip flex flex-col selection:bg-[#C85A32] selection:text-white transition-colors pb-[env(safe-area-inset-bottom)] ${
         isDark ? 'bg-[#0B132B] text-slate-100' : 'bg-slate-50 text-slate-900'
       }`}
     >

@@ -99,7 +99,9 @@ export const ServicesPage: React.FC = () => {
             onChange={handleTabChange}
             variant="scrollable"
             scrollButtons="auto"
+            allowScrollButtonsMobile
             sx={{
+              maxWidth: '100%',
               '& .MuiTabs-indicator': { backgroundColor: '#C85A32', height: 3, borderRadius: 1.5 },
               '& .MuiTab-root': {
                 color: '#94A3B8',

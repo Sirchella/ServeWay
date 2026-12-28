@@ -61,7 +61,11 @@ export const OfficeLocations: React.FC = () => {
         <Tabs
           value={activeTab}
           onChange={(_, val) => setActiveTab(val)}
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
           sx={{
+            maxWidth: '100%',
             '& .MuiTabs-indicator': { backgroundColor: '#C85A32', height: 3 },
             '& .MuiTab-root': {
               color: '#94A3B8',

@@ -73,17 +73,17 @@ export const Navbar: React.FC = () => {
       }}
     >
       <Container maxWidth="xl">
-        <Toolbar disableGutters className="py-2.5 flex items-center justify-between">
+        <Toolbar disableGutters className="py-2 sm:py-2.5 flex items-center justify-between gap-2">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 group text-decoration-none">
-            <div className="w-10 h-10 rounded-xl bg-[#C85A32] flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 group text-decoration-none min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#C85A32] flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform">
               <LocalShippingIcon fontSize="medium" />
             </div>
-            <div>
-              <span className={`font-editorial text-xl sm:text-2xl font-bold tracking-tight block leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <div className="min-w-0">
+              <span className={`font-editorial text-lg sm:text-2xl font-bold tracking-tight block leading-tight truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 ServeWay
               </span>
-              <span className="text-[10px] uppercase tracking-widest text-[#C85A32] font-semibold block">
+              <span className="hidden sm:block text-[10px] uppercase tracking-widest text-[#C85A32] font-semibold">
                 Logistics & Freight
               </span>
             </div>
@@ -218,7 +218,7 @@ export const Navbar: React.FC = () => {
         slotProps={{
           paper: {
             sx: {
-              width: 300,
+              width: 'min(300px, 85vw)',
               backgroundColor: isDark ? '#0B132B' : '#FFFFFF',
               color: isDark ? '#F8FAFC' : '#0B132B',
               p: 2,

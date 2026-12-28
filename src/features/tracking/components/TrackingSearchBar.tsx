@@ -11,9 +11,11 @@ interface TrackingSearchBarProps {
 export const TrackingSearchBar: React.FC<TrackingSearchBarProps> = ({ onSearch }) => {
   const { t } = useTranslation();
   const activeTrackingNumber = useAppSelector((state) => state.tracking.activeTrackingNumber);
+  const searchHistory = useAppSelector((state) => state.tracking.searchHistory);
   const [inputVal, setInputVal] = useState(activeTrackingNumber || '');
 
-  const SAMPLE_NUMBERS = ['SW-849204-US', 'SW-104928-EU', 'SW-773019-ASIA'];
+  const SAMPLE_NUMBERS = ['SW-849204-US', 'SW-104928-EU', 'SW-773019-ASIA', 'SW-900112-DEL'];
+  const quickChips = Array.from(new Set([...searchHistory, ...SAMPLE_NUMBERS])).slice(0, 6);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,6 +45,7 @@ export const TrackingSearchBar: React.FC<TrackingSearchBarProps> = ({ onSearch }
           <InputBase
             fullWidth
             placeholder={t('tracking.inputPlaceholder')}
+            inputProps={{ 'aria-label': t('tracking.inputPlaceholder') }}
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             sx={{ color: '#F8FAFC', fontSize: '1rem' }}
@@ -70,7 +73,7 @@ export const TrackingSearchBar: React.FC<TrackingSearchBarProps> = ({ onSearch }
       {/* Quick Lookup Sample Chips */}
       <div className="flex flex-wrap items-center justify-center gap-2">
         <span className="text-xs text-slate-400 font-medium">{t('hero.sampleTracks')}</span>
-        {SAMPLE_NUMBERS.map((num) => (
+        {quickChips.map((num) => (
           <Chip
             key={num}
             label={num}

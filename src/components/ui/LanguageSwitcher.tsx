@@ -5,6 +5,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { setLanguage } from '@/store/ui.slice';
+import type { SupportedLanguage } from '@/store/ui.slice';
 
 const LANGUAGES = [
   { code: 'en', label: 'English', flag: '🇺🇸' },
@@ -32,7 +33,7 @@ export const LanguageSwitcher: React.FC = () => {
     setAnchorEl(null);
   };
 
-  const handleSelectLang = (code: string) => {
+  const handleSelectLang = (code: SupportedLanguage) => {
     i18n.changeLanguage(code);
     dispatch(setLanguage(code));
     if (typeof window !== 'undefined') {

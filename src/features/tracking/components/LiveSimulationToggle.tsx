@@ -3,16 +3,30 @@ import { Paper, Button } from '@mui/material';
 import SensorsIcon from '@mui/icons-material/Sensors';
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import SkipNextIcon from '@mui/icons-material/SkipNext';
+import ReportProblemIcon from '@mui/icons-material/ReportProblem';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { toggleLiveSimulation } from '../store/tracking.slice';
+import {
+  toggleLiveSimulation,
+  advanceShipmentStage,
+  triggerExceptionHold,
+  resolveExceptionHold,
+  searchShipment,
+} from '../store/tracking.slice';
 
 export const LiveSimulationToggle: React.FC = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const isSimulating = useAppSelector((state) => state.tracking.isSimulatingLive);
+  const { isSimulatingLive: isSimulating, currentShipment, activeTrackingNumber } = useAppSelector(
+    (state) => state.tracking
+  );
   const themeMode = useAppSelector((state) => state.ui.themeMode);
   const isDark = themeMode === 'dark';
+
+  const isDelivered = currentShipment?.status === 'Delivered';
+  const isException = currentShipment?.status === 'Exception';
 
   return (
     <Paper
@@ -53,26 +67,69 @@ export const LiveSimulationToggle: React.FC = () => {
         </div>
       </div>
 
-      <Button
-        variant={isSimulating ? 'outlined' : 'contained'}
-        size="small"
-        onClick={() => dispatch(toggleLiveSimulation())}
-        startIcon={isSimulating ? <PauseIcon /> : <PlayArrowIcon />}
-        sx={{
-          backgroundColor: isSimulating ? 'transparent' : '#C85A32',
-          borderColor: isSimulating ? '#C85A32' : 'transparent',
-          color: '#FFFFFF',
-          px: 2.5,
-          py: 1,
-          fontWeight: 700,
-          whiteSpace: 'nowrap',
-          '&:hover': {
-            backgroundColor: isSimulating ? 'rgba(200, 90, 50, 0.15)' : '#B54D27',
-          },
-        }}
-      >
-        {isSimulating ? t('tracking.simulating') : t('tracking.liveSimulation')}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant={isSimulating ? 'outlined' : 'contained'}
+          size="small"
+          disabled={isDelivered || isException}
+          onClick={() => dispatch(toggleLiveSimulation())}
+          startIcon={isSimulating ? <PauseIcon /> : <PlayArrowIcon />}
+          sx={{
+            backgroundColor: isSimulating ? 'transparent' : '#C85A32',
+            borderColor: isSimulating ? '#C85A32' : 'transparent',
+            color: isSimulating && !isDark ? '#C85A32' : '#FFFFFF',
+            px: 2,
+            py: 0.9,
+            fontWeight: 700,
+            whiteSpace: 'nowrap',
+            '&:hover': {
+              backgroundColor: isSimulating ? 'rgba(200, 90, 50, 0.15)' : '#B54D27',
+            },
+          }}
+        >
+          {isSimulating ? t('tracking.simulating') : t('tracking.liveSimulation')}
+        </Button>
+
+        <Button
+          variant="outlined"
+          size="small"
+          disabled={isDelivered || isException}
+          onClick={() => dispatch(advanceShipmentStage())}
+          startIcon={<SkipNextIcon />}
+          sx={{
+            borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(11,19,43,0.2)',
+            color: isDark ? '#F8FAFC' : '#0B132B',
+            fontWeight: 600,
+          }}
+        >
+          Advance Stage
+        </Button>
+
+        <Button
+          variant="outlined"
+          size="small"
+          disabled={isDelivered}
+          onClick={() => dispatch(isException ? resolveExceptionHold() : triggerExceptionHold())}
+          startIcon={<ReportProblemIcon />}
+          sx={{
+            borderColor: isException ? '#10B981' : 'rgba(245, 158, 11, 0.45)',
+            color: isException ? '#10B981' : '#F59E0B',
+            fontWeight: 600,
+          }}
+        >
+          {isException ? 'Clear Customs Hold' : 'Simulate Hold'}
+        </Button>
+
+        <Button
+          variant="text"
+          size="small"
+          onClick={() => dispatch(searchShipment(activeTrackingNumber || 'SW-849204-US'))}
+          startIcon={<RestartAltIcon />}
+          sx={{ color: isDark ? '#94A3B8' : '#475569', fontWeight: 600 }}
+        >
+          Reset
+        </Button>
+      </div>
     </Paper>
   );
 };

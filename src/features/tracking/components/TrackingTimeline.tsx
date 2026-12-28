@@ -17,15 +17,18 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({ timeline }) 
   const themeMode = useAppSelector((state) => state.ui.themeMode);
   const isDark = themeMode === 'dark';
 
-  const steps = [
-    { title: 'Order Placed', desc: 'Freight manifest generated and sealed', icon: <CheckCircleOutlinedIcon /> },
-    { title: 'Picked Up', desc: 'Carrier dispatched to origin warehouse', icon: <LocalShippingIcon /> },
-    { title: 'In Transit', desc: 'Air cargo / Maritime vessel en route', icon: <FlightTakeoffIcon /> },
-    { title: 'Out for Delivery', desc: 'EV fleet assigned for final urban mile', icon: <LocationOnIcon /> },
-    { title: 'Delivered', desc: 'Package signed & delivered to recipient', icon: <CheckCircleIcon /> },
+  const steps: { status: TimelineEvent['status']; title: string; desc: string; icon: React.ReactNode }[] = [
+    { status: 'Order Placed', title: 'Order Placed', desc: 'Freight manifest generated and sealed', icon: <CheckCircleOutlinedIcon /> },
+    { status: 'Picked Up', title: 'Picked Up', desc: 'Carrier dispatched to origin warehouse', icon: <LocalShippingIcon /> },
+    { status: 'In Transit', title: 'In Transit', desc: 'Air cargo / Maritime vessel en route', icon: <FlightTakeoffIcon /> },
+    { status: 'Out for Delivery', title: 'Out for Delivery', desc: 'EV fleet assigned for final urban mile', icon: <LocationOnIcon /> },
+    { status: 'Delivered', title: 'Delivered', desc: 'Package signed & delivered to recipient', icon: <CheckCircleIcon /> },
   ];
 
-  const currentStep = timeline.length > 0 ? (timeline[timeline.length - 1].completed ? steps.length - 1 : Math.min(timeline.length - 1, steps.length - 1)) : 0;
+  // Derive current step from the latest completed/current milestone's status rather than array length
+  const activeEvent = [...timeline].reverse().find((evt) => evt.current || evt.completed);
+  const matchedIdx = activeEvent ? steps.findIndex((s) => s.status === activeEvent.status) : 0;
+  const currentStep = matchedIdx >= 0 ? matchedIdx : 0;
 
   return (
     <Paper
@@ -43,7 +46,7 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({ timeline }) 
       </Typography>
 
       {/* Stepper Timeline */}
-      <div className="relative pl-6 space-y-8 before:absolute before:left-3.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-700/60">
+      <div className="relative ps-6 space-y-8 before:absolute before:start-3.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-700/60">
         {steps.map((step, idx) => {
           const isPassed = idx <= currentStep;
           const isCurrent = idx === currentStep;
@@ -52,7 +55,7 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({ timeline }) 
             <div key={idx} className="relative flex items-start gap-4 group">
               {/* Dot */}
               <div
-                className={`absolute -left-7.5 top-1 w-7 h-7 rounded-full flex items-center justify-center border text-xs transition-all ${
+                className={`absolute -start-7.5 top-1 w-7 h-7 rounded-full flex items-center justify-center border text-xs transition-all ${
                   isPassed
                     ? 'bg-[#C85A32] text-white border-[#C85A32] shadow-[0_0_12px_rgba(200,90,50,0.5)]'
                     : isDark
@@ -89,14 +92,14 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({ timeline }) 
         })}
       </div>
 
-      {/* Detailed Milestone History Cards */}
+      {/* Detailed Milestone History Cards (Newest First) */}
       <div className="mt-10 pt-8 border-t border-slate-800/80">
         <Typography variant="h4" className="font-editorial text-lg font-bold mb-4">
-          Detailed Milestone Event Log
+          Detailed Milestone Event Log (Newest First)
         </Typography>
 
         <div className="space-y-3">
-          {timeline.map((evt: TimelineEvent, i: number) => (
+          {[...timeline].reverse().map((evt: TimelineEvent, i: number) => (
             <div
               key={i}
               className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs backdrop-blur-md ${

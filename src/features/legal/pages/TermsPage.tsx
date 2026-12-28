@@ -1,16 +1,27 @@
 import React from 'react';
-import { Container, Typography, Paper, Box } from '@mui/material';
+import { Container, Typography, Paper, Box, Button } from '@mui/material';
 import GavelIcon from '@mui/icons-material/Gavel';
 import SecurityIcon from '@mui/icons-material/Security';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import DownloadIcon from '@mui/icons-material/Download';
 
 export const TermsPage: React.FC = () => {
+  const downloadTemplate = (filename: string, content: string) => {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="py-16 bg-linear-to-b from-[#0B132B] via-[#0F1938] to-[#0B132B] min-h-[85vh] relative overflow-hidden">
       <Container maxWidth="lg" className="relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-xs uppercase tracking-widest text-[#C85A32] font-bold block mb-2">
-            Legal Compliance & Conditions
+            Legal Compliance & Conditions • v2.6 (Effective Aug 2026)
           </span>
           <Typography variant="h1" className="font-editorial text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3">
             Terms of Carriage & Privacy Policy
@@ -21,7 +32,7 @@ export const TermsPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <Paper className="p-6 rounded-2xl border border-slate-800 glass-card text-center space-y-3" sx={{ backgroundColor: '#131D3B' }}>
+          <Paper id="tos" className="p-6 rounded-2xl border border-slate-800 glass-card text-center space-y-3" sx={{ backgroundColor: '#131D3B' }}>
             <div className="w-12 h-12 rounded-xl bg-rust-500/20 text-[#C85A32] flex items-center justify-center mx-auto">
               <GavelIcon fontSize="large" />
             </div>
@@ -31,7 +42,7 @@ export const TermsPage: React.FC = () => {
             </p>
           </Paper>
 
-          <Paper className="p-6 rounded-2xl border border-slate-800 glass-card text-center space-y-3" sx={{ backgroundColor: '#131D3B' }}>
+          <Paper id="privacy" className="p-6 rounded-2xl border border-slate-800 glass-card text-center space-y-3" sx={{ backgroundColor: '#131D3B' }}>
             <div className="w-12 h-12 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center mx-auto">
               <SecurityIcon fontSize="large" />
             </div>
@@ -41,7 +52,7 @@ export const TermsPage: React.FC = () => {
             </p>
           </Paper>
 
-          <Paper className="p-6 rounded-2xl border border-slate-800 glass-card text-center space-y-3" sx={{ backgroundColor: '#131D3B' }}>
+          <Paper id="compliance" className="p-6 rounded-2xl border border-slate-800 glass-card text-center space-y-3" sx={{ backgroundColor: '#131D3B' }}>
             <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
               <VerifiedUserIcon fontSize="large" />
             </div>
@@ -69,7 +80,39 @@ export const TermsPage: React.FC = () => {
               ServeWay real-time telemetry streams (including container temperatures, door seal sensor events, and satellite coordinates) are recorded for quality assurance and compliance verification.
             </p>
 
-            <h4 className="text-xl font-bold text-white font-editorial pt-4 border-t border-slate-800">4. Contact & Legal Inquiries</h4>
+            <h4 className="text-xl font-bold text-white font-editorial pt-4 border-t border-slate-800">4. Standard Shipping & Customs Templates</h4>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<DownloadIcon />}
+                onClick={() =>
+                  downloadTemplate(
+                    'ServeWay-Bill-of-Lading-Template.txt',
+                    'SERVEWAY LOGISTICS - STANDARD BILL OF LADING (COGSA)\nShipper:\nConsignee:\nNotify Party:\nVessel / Flight:\nPort of Loading:\nPort of Discharge:\nContainer / Seal No:\nGross Weight (kg):\nDeclared Value:\n'
+                  )
+                }
+                sx={{ borderColor: 'rgba(255,255,255,0.2)', color: '#F8FAFC' }}
+              >
+                Bill of Lading Template
+              </Button>
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<DownloadIcon />}
+                onClick={() =>
+                  downloadTemplate(
+                    'ServeWay-Commercial-Invoice-Template.txt',
+                    'SERVEWAY LOGISTICS - COMMERCIAL INVOICE & PACKING LIST\nInvoice No:\nDate:\nIncoterm:\nHS Tariff Code:\nCountry of Origin:\nDescription of Goods:\nQuantity:\nUnit Value (USD):\nTotal Value (USD):\n'
+                  )
+                }
+                sx={{ borderColor: 'rgba(255,255,255,0.2)', color: '#F8FAFC' }}
+              >
+                Commercial Invoice Template
+              </Button>
+            </div>
+
+            <h4 className="text-xl font-bold text-white font-editorial pt-4 border-t border-slate-800">5. Contact & Legal Inquiries</h4>
             <p>
               For legal notices or compliance documentation, contact our corporate legal desk at <a href="mailto:chicagohq88@gmail.com" className="text-[#C85A32] font-semibold hover:underline">chicagohq88@gmail.com</a> or call +1 (443) 962-2122.
             </p>

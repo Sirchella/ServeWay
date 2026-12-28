@@ -20,6 +20,16 @@ export interface TimelineEvent {
   vehicleNo?: string;
 }
 
+export type CustomsStatus = 'Pending' | 'Submitted' | 'Inspection Hold' | 'Cleared';
+
+export interface ProofOfDelivery {
+  podId: string;
+  signedBy: string;
+  deliveredAt: string;
+  dropOffLocation: string;
+  conditionNote: string;
+}
+
 export interface Shipment {
   trackingNumber: string;
   origin: string;
@@ -27,11 +37,18 @@ export interface Shipment {
   estimatedDelivery: string;
   serviceType: string;
   status: ShipmentStatus;
+  customsStatus?: CustomsStatus;
+  exceptionReason?: string;
   weightKg: number;
   dimensions: string;
   carrier: string;
   sender: string;
   recipient: string;
+  routeProgress?: number;
+  speedLabel?: string;
+  originCoordinates?: { lat: number; lng: number; code: string };
+  destinationCoordinates?: { lat: number; lng: number; code: string };
+  proofOfDelivery?: ProofOfDelivery;
   timeline: TimelineEvent[];
   liveCoordinates?: {
     lat: number;
@@ -53,6 +70,17 @@ export interface ServiceItem {
   popular?: boolean;
 }
 
+export type ServiceTypeKey =
+  | 'Express Delivery'
+  | 'Freight'
+  | 'International Shipping'
+  | 'Last-Mile Delivery'
+  | 'Warehousing'
+  | 'Customs Brokerage';
+
+export type Incoterm = 'EXW' | 'FOB' | 'CIF' | 'DAP' | 'DDP';
+export type CurrencyCode = 'USD' | 'EUR' | 'GBP';
+
 export interface QuoteFormData {
   originCountry: string;
   originCity: string;
@@ -62,7 +90,11 @@ export interface QuoteFormData {
   lengthCm: number;
   widthCm: number;
   heightCm: number;
-  serviceType: string;
+  packageCount?: number;
+  serviceType: ServiceTypeKey | string;
+  incoterm?: Incoterm;
+  currency?: CurrencyCode;
+  declaredValue?: number;
   isHazardous: boolean;
   isTemperatureControlled: boolean;
   needsInsurance: boolean;
@@ -71,13 +103,20 @@ export interface QuoteFormData {
 export interface QuoteResult {
   quoteId: string;
   totalAmount: number;
-  currency: string;
+  currency: CurrencyCode;
   estimatedDays: string;
   carbonFootprintKg: number;
+  billableWeightKg: number;
+  volumetricWeightKg: number;
+  incoterm: Incoterm;
+  routeSummary: string;
+  serviceType: string;
   breakdown: {
     baseRate: number;
     fuelSurcharge: number;
     insuranceCost: number;
+    hazmatFee: number;
+    tempControlFee: number;
     taxes: number;
   };
   expiresAt: string;

@@ -4,7 +4,7 @@ import WarehouseIcon from '@mui/icons-material/Warehouse';
 import AcUnitIcon from '@mui/icons-material/AcUnit';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 export const WarehousingServicePage: React.FC = () => {
   const navigate = useNavigate();
@@ -67,7 +67,15 @@ export const WarehousingServicePage: React.FC = () => {
           </Paper>
         </div>
 
-        <div className="text-center pt-4">
+        <div className="flex flex-wrap justify-center gap-4 pt-4">
+          <Button
+            component={Link}
+            to="/quote?service=Warehousing"
+            variant="contained"
+            sx={{ backgroundColor: '#C85A32', color: '#FFF', fontWeight: 700, py: 1.5, px: 4, fontSize: '0.95rem', '&:hover': { backgroundColor: '#B54D27' } }}
+          >
+            Calculate Warehousing Quote
+          </Button>
           <Button
             component="a"
             href="https://wa.me/14439622122"

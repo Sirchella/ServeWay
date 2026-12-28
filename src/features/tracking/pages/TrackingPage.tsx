@@ -4,18 +4,20 @@ import { Container, Typography, Alert, CircularProgress, Paper, Button } from '@
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { searchShipment } from '../store/tracking.slice';
+import { searchShipment, appendSimulatedPing, resolveExceptionHold } from '../store/tracking.slice';
 import { TrackingSearchBar } from '../components/TrackingSearchBar';
 import { TrackingTimeline } from '../components/TrackingTimeline';
 import { ShipmentDetailsCard } from '../components/ShipmentDetailsCard';
 import { LiveSimulationToggle } from '../components/LiveSimulationToggle';
+import { LiveRouteMap } from '../components/LiveRouteMap';
+import VerifiedIcon from '@mui/icons-material/Verified';
 
 export const TrackingPage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const dispatch = useAppDispatch();
-  const { currentShipment, isLoading, error, activeTrackingNumber } = useAppSelector(
+  const { currentShipment, isLoading, error, activeTrackingNumber, isSimulatingLive } = useAppSelector(
     (state) => state.tracking
   );
 
@@ -24,6 +26,14 @@ export const TrackingPage: React.FC = () => {
     const targetId = queryId || activeTrackingNumber || 'SW-849204-US';
     dispatch(searchShipment(targetId));
   }, [searchParams, activeTrackingNumber, dispatch]);
+
+  useEffect(() => {
+    if (!isSimulatingLive || !currentShipment) return;
+    const interval = setInterval(() => {
+      dispatch(appendSimulatedPing());
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [isSimulatingLive, currentShipment, dispatch]);
 
   const handleSearchSubmit = (id: string) => {
     dispatch(searchShipment(id));
@@ -77,6 +87,62 @@ export const TrackingPage: React.FC = () => {
           <div className="space-y-8 max-w-6xl mx-auto">
             {/* Live WebSocket Simulation Control Bar */}
             <LiveSimulationToggle />
+
+            {/* Exception / Customs Hold Alert Banner */}
+            {currentShipment.status === 'Exception' && (
+              <Alert
+                severity="warning"
+                sx={{
+                  backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                  color: '#FCD34D',
+                  border: '1px solid rgba(245, 158, 11, 0.35)',
+                }}
+                action={
+                  <Button
+                    color="inherit"
+                    size="small"
+                    variant="outlined"
+                    onClick={() => dispatch(resolveExceptionHold())}
+                  >
+                    Submit Clearance Docs
+                  </Button>
+                }
+              >
+                <strong>Customs Inspection Hold:</strong> {currentShipment.exceptionReason}
+              </Alert>
+            )}
+
+            {/* Proof of Delivery (POD) Card when Delivered */}
+            {currentShipment.status === 'Delivered' && currentShipment.proofOfDelivery && (
+              <Paper
+                elevation={0}
+                className="p-5 md:p-6 rounded-2xl border border-emerald-500/30 glass-panel"
+                sx={{ backgroundColor: 'rgba(16, 185, 129, 0.08)' }}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <VerifiedIcon className="text-emerald-400 mt-0.5" fontSize="large" />
+                    <div>
+                      <span className="text-[11px] uppercase tracking-wider font-bold text-emerald-400 block">
+                        Proof of Delivery Verified • {currentShipment.proofOfDelivery.podId}
+                      </span>
+                      <Typography variant="h6" className="font-editorial font-bold text-white">
+                        Signed by {currentShipment.proofOfDelivery.signedBy}
+                      </Typography>
+                      <p className="text-xs text-slate-300 mt-1">
+                        {currentShipment.proofOfDelivery.dropOffLocation} • {currentShipment.proofOfDelivery.deliveredAt}
+                      </p>
+                      <p className="text-xs text-emerald-300 mt-0.5">
+                        {currentShipment.proofOfDelivery.conditionNote}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Paper>
+            )}
+
+            {/* Interactive Live Route Telemetry Map */}
+            <LiveRouteMap shipment={currentShipment} />
 
             {/* Shipment Overview Details Card */}
             <ShipmentDetailsCard shipment={currentShipment} />

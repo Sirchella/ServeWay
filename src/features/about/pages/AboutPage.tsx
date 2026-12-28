@@ -45,7 +45,7 @@ export const AboutPage: React.FC = () => {
             Connecting Global Trade through Tech & Telematics
           </Typography>
           <Typography variant="body1" className="text-slate-300 text-base sm:text-lg leading-relaxed mb-6">
-            ServeWay Logistics was built on a single directive: eliminate supply chain opacity. Today, we orchestrate seamless air, ocean, and last-mile freight across 140+ countries.
+            ServeWay Logistics was built on a single directive: eliminate supply chain opacity. Today, we orchestrate seamless air, ocean, and last-mile freight across 220+ countries.
           </Typography>
         </div>
 
@@ -109,9 +109,23 @@ export const AboutPage: React.FC = () => {
           <div className="flex flex-wrap justify-center gap-4">
             <Button
               variant="contained"
-              onClick={() => navigate('/locations')}
+              onClick={() => navigate('/contact')}
               endIcon={<ArrowForwardIcon />}
               sx={{ backgroundColor: '#C85A32', py: 1.2, px: 3, fontWeight: 700, '&:hover': { backgroundColor: '#B54D27' } }}
+            >
+              Contact Partnership Desk
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => navigate('/quote')}
+              sx={{ borderColor: 'rgba(255, 255, 255, 0.25)', color: '#FFF', py: 1.2, px: 3, fontWeight: 600, '&:hover': { borderColor: '#C85A32', backgroundColor: 'rgba(200, 90, 50, 0.1)' } }}
+            >
+              Request Enterprise Quote
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => navigate('/locations')}
+              sx={{ borderColor: 'rgba(255, 255, 255, 0.2)', color: '#FFF', py: 1.2, px: 3, fontWeight: 600, '&:hover': { borderColor: '#C85A32', backgroundColor: 'rgba(200, 90, 50, 0.1)' } }}
             >
               Explore Hub Locations
             </Button>

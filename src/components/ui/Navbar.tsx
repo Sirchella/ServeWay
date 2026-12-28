@@ -20,10 +20,13 @@ import CloseIcon from '@mui/icons-material/Close';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import SearchIcon from '@mui/icons-material/Search';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { TopAnnouncementTicker } from './TopAnnouncementTicker';
 import { useAppDispatch, useAppSelector } from '@/store';
+import { toggleThemeMode } from '@/store/ui.slice';
 import { searchShipment } from '@/features/tracking/store/tracking.slice';
 
 export const Navbar: React.FC = () => {
@@ -126,13 +129,30 @@ export const Navbar: React.FC = () => {
               <InputBase
                 sx={{ ml: 1, flex: 1, color: isDark ? '#F8FAFC' : '#0B132B', fontSize: '0.8125rem' }}
                 placeholder={t('nav.trackPlaceholder') || 'Track shipment ID...'}
+                inputProps={{ 'aria-label': t('nav.trackPlaceholder') || 'Track shipment ID' }}
                 value={quickTrack}
                 onChange={(e) => setQuickTrack(e.target.value)}
               />
-              <IconButton type="submit" size="small" sx={{ p: '6px', color: '#C85A32' }}>
+              <IconButton type="submit" size="small" aria-label="Search tracking ID" sx={{ p: '6px', color: '#C85A32' }}>
                 <SearchIcon fontSize="small" />
               </IconButton>
             </Paper>
+
+            <IconButton
+              onClick={() => dispatch(toggleThemeMode())}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              size="small"
+              sx={{
+                color: isDark ? '#F8FAFC' : '#0B132B',
+                border: '1px solid',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(11, 19, 43, 0.12)',
+                borderRadius: '8px',
+                p: 0.9,
+                '&:hover': { borderColor: '#C85A32' },
+              }}
+            >
+              {isDark ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+            </IconButton>
 
             <LanguageSwitcher />
 

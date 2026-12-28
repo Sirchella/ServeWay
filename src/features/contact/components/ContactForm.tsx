@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { TextField, MenuItem, Button, Paper, Typography, Alert } from '@mui/material';
@@ -19,7 +20,7 @@ const DEPARTMENTS = [
 const validationSchema = Yup.object({
   fullName: Yup.string().required('Full name is required'),
   email: Yup.string().email('Invalid email').required('Email is required'),
-  phone: Yup.string(),
+  phone: Yup.string().matches(/^[+\d\s()-]{7,20}$/, 'Enter a valid phone number'),
   department: Yup.string().required('Select department'),
   subject: Yup.string().required('Subject required'),
   message: Yup.string().required('Message required'),
@@ -28,9 +29,11 @@ const validationSchema = Yup.object({
 export const ContactForm: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const [submitted, setSubmitted] = useState(false);
+  const [ticketId, setTicketId] = useState<string | null>(null);
 
   const prefilledQuote = searchParams.get('quoteId');
+  const prefilledRate = searchParams.get('rate');
+  const prefilledRoute = searchParams.get('route');
   const prefilledHub = searchParams.get('hub');
 
   const initialSubject = prefilledQuote
@@ -39,21 +42,40 @@ export const ContactForm: React.FC = () => {
     ? `Terminal Gate Inquiry for ${prefilledHub}`
     : '';
 
+  const initialMessage = prefilledQuote
+    ? `I would like to confirm booking for Quote Reference ID: ${prefilledQuote}${prefilledRate ? ` (${prefilledRate})` : ''}${prefilledRoute ? ` on route ${prefilledRoute}` : ''}.`
+    : '';
+
   const formik = useFormik<ContactFormData>({
+    enableReinitialize: true,
     initialValues: {
       fullName: '',
       email: '',
       phone: '',
       department: DEPARTMENTS[0],
       subject: initialSubject,
-      message: prefilledQuote ? `I would like to confirm booking for Quote Reference ID: ${prefilledQuote}.` : '',
+      message: initialMessage,
     },
     validationSchema,
-    onSubmit: (values, { resetForm }) => {
-      console.log('Submitted contact form:', values);
-      setSubmitted(true);
+    onSubmit: async (values, { resetForm }) => {
+      let refId = `SWT-${Math.floor(100000 + Math.random() * 900000)}`;
+      try {
+        const res = await axios.post<{ ticketId: string }>('/api/tickets', values, { timeout: 2500 });
+        if (res.data?.ticketId) refId = res.data.ticketId;
+      } catch {
+        // Fallback to localStorage when backend is offline
+      }
+      if (typeof window !== 'undefined') {
+        try {
+          const tickets = JSON.parse(localStorage.getItem('serveway_contact_tickets') || '[]');
+          tickets.unshift({ ticketId: refId, ...values, createdAt: new Date().toISOString() });
+          localStorage.setItem('serveway_contact_tickets', JSON.stringify(tickets.slice(0, 20)));
+        } catch {
+          // ignore storage errors
+        }
+      }
+      setTicketId(refId);
       resetForm();
-      setTimeout(() => setSubmitted(false), 6000);
     },
   });
 
@@ -66,9 +88,21 @@ export const ContactForm: React.FC = () => {
         {t('contact.subtitle')}
       </p>
 
-      {submitted ? (
-        <Alert icon={<CheckCircleIcon fontSize="inherit" />} severity="success" sx={{ mb: 4 }}>
-          {t('contact.success')}
+      {ticketId ? (
+        <Alert
+          icon={<CheckCircleIcon fontSize="inherit" />}
+          severity="success"
+          sx={{ mb: 4 }}
+          action={
+            <Button color="inherit" size="small" onClick={() => setTicketId(null)}>
+              New Inquiry
+            </Button>
+          }
+        >
+          <div>
+            <strong>{t('contact.success')}</strong>
+            <div className="text-xs mt-1 font-mono">Ticket Reference: {ticketId} • Expected Response SLA: &lt; 2 hours</div>
+          </div>
         </Alert>
       ) : (
         <form onSubmit={formik.handleSubmit} className="space-y-5">
@@ -80,6 +114,7 @@ export const ContactForm: React.FC = () => {
               label={t('contact.fullName')}
               value={formik.values.fullName}
               onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
               error={formik.touched.fullName && Boolean(formik.errors.fullName)}
               helperText={formik.touched.fullName && formik.errors.fullName}
             />
@@ -91,6 +126,7 @@ export const ContactForm: React.FC = () => {
               label={t('contact.email')}
               value={formik.values.email}
               onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
               error={formik.touched.email && Boolean(formik.errors.email)}
               helperText={formik.touched.email && formik.errors.email}
             />
@@ -104,6 +140,9 @@ export const ContactForm: React.FC = () => {
               label={t('contact.phone')}
               value={formik.values.phone}
               onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.phone && Boolean(formik.errors.phone)}
+              helperText={formik.touched.phone && formik.errors.phone}
             />
 
             <TextField
@@ -114,6 +153,7 @@ export const ContactForm: React.FC = () => {
               label={t('contact.department')}
               value={formik.values.department}
               onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
             >
               {DEPARTMENTS.map((dept) => (
                 <MenuItem key={dept} value={dept}>
@@ -130,6 +170,7 @@ export const ContactForm: React.FC = () => {
             label={t('contact.subject')}
             value={formik.values.subject}
             onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
             error={formik.touched.subject && Boolean(formik.errors.subject)}
             helperText={formik.touched.subject && formik.errors.subject}
           />
@@ -143,6 +184,7 @@ export const ContactForm: React.FC = () => {
             label={t('contact.message')}
             value={formik.values.message}
             onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
             error={formik.touched.message && Boolean(formik.errors.message)}
             helperText={formik.touched.message && formik.errors.message}
           />

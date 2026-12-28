@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Container, Typography } from '@mui/material';
+import axios from 'axios';
+import { Container, Typography, Chip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { calculateQuote } from '../store/quote.slice';
+import { selectSavedQuote } from '../store/quote.slice';
 import { QuoteForm } from '../components/QuoteForm';
 import { QuoteResultSummary } from '../components/QuoteResultSummary';
 
@@ -11,30 +12,16 @@ export const QuotePage: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const dispatch = useAppDispatch();
-  const { currentResult } = useAppSelector((state) => state.quote);
+  const { currentResult, savedQuotes } = useAppSelector((state) => state.quote);
 
   const initialServiceParam = searchParams.get('service') || '';
 
   useEffect(() => {
-    if (initialServiceParam) {
-      dispatch(
-        calculateQuote({
-          originCountry: 'United States',
-          originCity: 'Chicago (ORD)',
-          destinationCountry: 'Germany',
-          destinationCity: 'Hamburg (HAM)',
-          weightKg: 250,
-          lengthCm: 80,
-          widthCm: 60,
-          heightCm: 50,
-          serviceType: initialServiceParam,
-          isHazardous: false,
-          isTemperatureControlled: true,
-          needsInsurance: true,
-        })
-      );
-    }
-  }, [initialServiceParam, dispatch]);
+    if (!currentResult) return;
+    axios.post('/api/quotes', currentResult, { timeout: 2000 }).catch(() => {
+      // Ignore if backend is offline; quote is already persisted in localStorage
+    });
+  }, [currentResult]);
 
   return (
     <div className="py-16 bg-linear-to-b from-[#0B132B] via-[#0F1938] to-[#0B132B] min-h-[85vh] relative overflow-hidden">
@@ -42,7 +29,7 @@ export const QuotePage: React.FC = () => {
       <div className="absolute top-0 right-0 w-full h-96 bg-cover bg-center opacity-15 pointer-events-none" style={{ backgroundImage: `url('/pg-quote.png')` }} />
 
       <Container maxWidth="xl" className="relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-12">
+        <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="text-xs uppercase tracking-widest text-[#C85A32] font-bold block mb-2">
             {t('quote.badge')}
           </span>
@@ -53,6 +40,27 @@ export const QuotePage: React.FC = () => {
             {t('quote.subtitle')}
           </Typography>
         </div>
+
+        {savedQuotes.length > 0 && (
+          <div className="max-w-6xl mx-auto mb-6 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-400 mr-1">Recent Quotes:</span>
+            {savedQuotes.slice(0, 5).map((q) => (
+              <Chip
+                key={q.quoteId}
+                label={`${q.quoteId} (${q.currency} ${q.totalAmount})`}
+                onClick={() => dispatch(selectSavedQuote(q.quoteId))}
+                size="small"
+                sx={{
+                  bgcolor: currentResult?.quoteId === q.quoteId ? 'rgba(200, 90, 50, 0.25)' : 'rgba(255,255,255,0.06)',
+                  color: '#F8FAFC',
+                  border: '1px solid',
+                  borderColor: currentResult?.quoteId === q.quoteId ? '#C85A32' : 'rgba(255,255,255,0.12)',
+                  cursor: 'pointer',
+                }}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start max-w-6xl mx-auto">
           <div className="lg:col-span-7">

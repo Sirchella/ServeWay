@@ -34,7 +34,12 @@ const SERVICE_OPTIONS = [
   { value: 'Freight', label: 'Air & Ocean Freight (3-7 Days)' },
   { value: 'International Shipping', label: 'Standard International Shipping (3-6 Days)' },
   { value: 'Last-Mile Delivery', label: 'Metropolitan EV Last-Mile (Same-Day)' },
+  { value: 'Warehousing', label: 'Smart Warehousing & Fulfillment' },
+  { value: 'Customs Brokerage', label: 'International Customs Brokerage' },
 ];
+
+const INCOTERM_OPTIONS = ['EXW', 'FOB', 'CIF', 'DAP', 'DDP'] as const;
+const CURRENCY_OPTIONS = ['USD', 'EUR', 'GBP'] as const;
 
 const validationSchema = Yup.object({
   originCountry: Yup.string().required('Origin country is required'),
@@ -42,9 +47,11 @@ const validationSchema = Yup.object({
   destinationCountry: Yup.string().required('Destination country is required'),
   destinationCity: Yup.string().required('Destination city is required'),
   weightKg: Yup.number().min(0.5, 'Minimum weight is 0.5kg').required('Weight is required'),
-  lengthCm: Yup.number().min(1, 'Required'),
-  widthCm: Yup.number().min(1, 'Required'),
-  heightCm: Yup.number().min(1, 'Required'),
+  lengthCm: Yup.number().min(1, 'Min 1 cm').required('Length is required'),
+  widthCm: Yup.number().min(1, 'Min 1 cm').required('Width is required'),
+  heightCm: Yup.number().min(1, 'Min 1 cm').required('Height is required'),
+  packageCount: Yup.number().min(1, 'Min 1 unit').required('Required'),
+  declaredValue: Yup.number().min(0, 'Cannot be negative'),
   serviceType: Yup.string().required('Service level is required'),
 });
 
@@ -55,8 +62,12 @@ interface QuoteFormProps {
 export const QuoteForm: React.FC<QuoteFormProps> = ({ initialService }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
+  const validInitialService = SERVICE_OPTIONS.some((o) => o.value === initialService)
+    ? initialService!
+    : 'Freight';
 
   const formik = useFormik<QuoteFormData>({
+    enableReinitialize: true,
     initialValues: {
       originCountry: 'United States',
       originCity: 'Chicago (ORD)',
@@ -66,7 +77,11 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ initialService }) => {
       lengthCm: 80,
       widthCm: 60,
       heightCm: 50,
-      serviceType: initialService || 'Freight',
+      packageCount: 1,
+      serviceType: validInitialService,
+      incoterm: 'DAP',
+      currency: 'USD',
+      declaredValue: 5000,
       isHazardous: false,
       isTemperatureControlled: true,
       needsInsurance: true,
@@ -155,6 +170,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ initialService }) => {
             label={t('quote.weight')}
             value={formik.values.weightKg}
             onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
             error={formik.touched.weightKg && Boolean(formik.errors.weightKg)}
             helperText={formik.touched.weightKg && formik.errors.weightKg}
           />
@@ -166,6 +182,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ initialService }) => {
             label={t('quote.length')}
             value={formik.values.lengthCm}
             onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.touched.lengthCm && Boolean(formik.errors.lengthCm)}
+            helperText={formik.touched.lengthCm && formik.errors.lengthCm}
           />
           <TextField
             fullWidth
@@ -175,6 +194,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ initialService }) => {
             label={t('quote.width')}
             value={formik.values.widthCm}
             onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.touched.widthCm && Boolean(formik.errors.widthCm)}
+            helperText={formik.touched.widthCm && formik.errors.widthCm}
           />
           <TextField
             fullWidth
@@ -184,6 +206,67 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ initialService }) => {
             label={t('quote.height')}
             value={formik.values.heightCm}
             onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.touched.heightCm && Boolean(formik.errors.heightCm)}
+            helperText={formik.touched.heightCm && formik.errors.heightCm}
+          />
+        </div>
+
+        {/* Commercial Terms, Units, Currency & Declared Value */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <TextField
+            fullWidth
+            type="number"
+            id="packageCount"
+            name="packageCount"
+            label="Pallets / Units"
+            value={formik.values.packageCount}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.touched.packageCount && Boolean(formik.errors.packageCount)}
+            helperText={formik.touched.packageCount && formik.errors.packageCount}
+          />
+          <TextField
+            select
+            fullWidth
+            id="incoterm"
+            name="incoterm"
+            label="Incoterm"
+            value={formik.values.incoterm}
+            onChange={formik.handleChange}
+          >
+            {INCOTERM_OPTIONS.map((term) => (
+              <MenuItem key={term} value={term}>
+                {term}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            fullWidth
+            id="currency"
+            name="currency"
+            label="Currency"
+            value={formik.values.currency}
+            onChange={formik.handleChange}
+          >
+            {CURRENCY_OPTIONS.map((cur) => (
+              <MenuItem key={cur} value={cur}>
+                {cur}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            fullWidth
+            type="number"
+            id="declaredValue"
+            name="declaredValue"
+            label="Declared Value"
+            value={formik.values.declaredValue}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.touched.declaredValue && Boolean(formik.errors.declaredValue)}
+            helperText={formik.touched.declaredValue && formik.errors.declaredValue}
           />
         </div>
 

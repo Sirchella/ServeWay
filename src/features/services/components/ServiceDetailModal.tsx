@@ -4,7 +4,15 @@ import CloseIcon from '@mui/icons-material/Close';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useNavigate } from 'react-router-dom';
-import type { ServiceItem } from '@/types';
+import type { ServiceItem, ServiceTypeKey } from '@/types';
+
+const CATEGORY_TO_QUOTE_SERVICE: Record<ServiceItem['category'], ServiceTypeKey> = {
+  freight: 'Freight',
+  express: 'Express Delivery',
+  warehousing: 'Warehousing',
+  lastmile: 'Last-Mile Delivery',
+  international: 'Customs Brokerage',
+};
 
 interface ServiceDetailModalProps {
   service: ServiceItem | null;
@@ -17,8 +25,9 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({ service,
   if (!service) return null;
 
   const handleRequestQuote = () => {
+    const canonicalService = CATEGORY_TO_QUOTE_SERVICE[service.category] || 'Freight';
     onClose();
-    navigate(`/quote?service=${encodeURIComponent(service.title)}`);
+    navigate(`/quote?service=${encodeURIComponent(canonicalService)}`);
   };
 
   return (

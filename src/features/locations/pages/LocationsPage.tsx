@@ -66,16 +66,23 @@ const GLOBAL_HUBS: Hub[] = [
   },
 ];
 
+const REGIONS = ['All', 'North America', 'Europe', 'Asia Pacific'];
+
 export const LocationsPage: React.FC = () => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const [region, setRegion] = useState('All');
 
-  const filteredHubs = GLOBAL_HUBS.filter(
-    (h) =>
-      h.city.toLowerCase().includes(search.toLowerCase()) ||
-      h.country.toLowerCase().includes(search.toLowerCase()) ||
-      h.region.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredHubs = GLOBAL_HUBS.filter((h) => {
+    const matchesRegion = region === 'All' || h.region === region;
+    const q = search.toLowerCase();
+    const matchesQuery =
+      !q ||
+      h.city.toLowerCase().includes(q) ||
+      h.country.toLowerCase().includes(q) ||
+      h.region.toLowerCase().includes(q);
+    return matchesRegion && matchesQuery;
+  });
 
   return (
     <div className="py-16 bg-linear-to-b from-[#0B132B] via-[#0F1938] to-[#0B132B] min-h-[85vh] relative overflow-hidden">
@@ -95,8 +102,8 @@ export const LocationsPage: React.FC = () => {
           </Typography>
         </div>
 
-        {/* Search */}
-        <div className="max-w-xl mx-auto mb-12">
+        {/* Search & Region Filter */}
+        <div className="max-w-xl mx-auto mb-12 space-y-4">
           <TextField
             fullWidth
             placeholder={t('locations.searchPlaceholder')}
@@ -112,9 +119,31 @@ export const LocationsPage: React.FC = () => {
               },
             }}
           />
+          <div className="flex flex-wrap justify-center gap-2">
+            {REGIONS.map((reg) => (
+              <Chip
+                key={reg}
+                label={reg}
+                onClick={() => setRegion(reg)}
+                sx={{
+                  bgcolor: region === reg ? '#C85A32' : 'rgba(255,255,255,0.06)',
+                  color: '#F8FAFC',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  border: '1px solid',
+                  borderColor: region === reg ? '#C85A32' : 'rgba(255,255,255,0.12)',
+                }}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Hubs Grid */}
+        {filteredHubs.length === 0 ? (
+          <Paper className="p-8 rounded-2xl border border-slate-800 text-center max-w-xl mx-auto" sx={{ backgroundColor: '#131D3B' }}>
+            <p className="text-slate-300 text-sm">No matching logistics hubs found. Try clearing your search or region filter.</p>
+          </Paper>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filteredHubs.map((hub) => (
             <Paper
@@ -124,7 +153,7 @@ export const LocationsPage: React.FC = () => {
             >
               <div className="flex justify-between items-start">
                 <div>
-                  <Chip label={hub.region} size="small" sx={{ bgcolor: 'rgba(200, 90, 50, 0.15)', color: '#FF8C61', fontWeight: 600, fontSize: '0.75rem', mb: 1 }} />
+                  <Chip label={`${hub.region} • 24/7 Ops`} size="small" sx={{ bgcolor: 'rgba(200, 90, 50, 0.15)', color: '#FF8C61', fontWeight: 600, fontSize: '0.75rem', mb: 1 }} />
                   <h3 className="font-editorial text-2xl font-bold text-white">{hub.city}</h3>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-900 text-[#C85A32] border border-slate-800">
@@ -140,7 +169,7 @@ export const LocationsPage: React.FC = () => {
                 <p className="flex items-center gap-2">
                   <WhatsAppIcon fontSize="small" className="text-emerald-400 shrink-0" />
                   <a
-                    href="https://wa.me/14439622122"
+                    href={`https://wa.me/${hub.phone.replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-emerald-400 font-semibold hover:underline"
@@ -150,7 +179,7 @@ export const LocationsPage: React.FC = () => {
                 </p>
                 <p className="flex items-center gap-2">
                   <EmailIcon fontSize="small" className="text-sky-400 shrink-0" />
-                  <a href="mailto:chicagohq88@gmail.com" className="text-sky-400 font-semibold hover:underline">
+                  <a href={`mailto:${hub.email}`} className="text-sky-400 font-semibold hover:underline">
                     {hub.email}
                   </a>
                 </p>
@@ -165,7 +194,11 @@ export const LocationsPage: React.FC = () => {
                   <span className="text-slate-400 block mb-0.5">{t('locations.evDepots')}</span>
                   <span className="font-bold text-amber-400">{hub.specs.evChargers}</span>
                 </div>
-                <div className="col-span-2 p-3 rounded-lg bg-slate-950/60 border border-slate-800">
+                <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
+                  <span className="text-slate-400 block mb-0.5">Cold-Chain Capacity</span>
+                  <span className="font-bold text-sky-300">{hub.specs.coldStorage}</span>
+                </div>
+                <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
                   <span className="text-slate-400 block mb-0.5">{t('locations.customsCompliance')}</span>
                   <span className="font-bold text-emerald-400">{hub.specs.customsStatus}</span>
                 </div>
@@ -175,7 +208,7 @@ export const LocationsPage: React.FC = () => {
                 <Button
                   fullWidth
                   component="a"
-                  href="https://wa.me/14439622122"
+                  href={`https://wa.me/${hub.phone.replace(/\D/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="contained"
@@ -190,12 +223,13 @@ export const LocationsPage: React.FC = () => {
                     },
                   }}
                 >
-                  Chat on WhatsApp (+1 443 962-2122)
+                  Chat on WhatsApp ({hub.phone})
                 </Button>
               </div>
             </Paper>
           ))}
         </div>
+        )}
       </Container>
     </div>
   );

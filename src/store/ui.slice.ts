@@ -2,10 +2,11 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
 export type ThemeMode = 'dark' | 'light';
+export type SupportedLanguage = 'en' | 'zh' | 'es' | 'de' | 'fr' | 'ar';
 
 export interface UiState {
-  language: string;
-  currentLanguage: 'en' | 'es' | 'fr';
+  language: SupportedLanguage;
+  currentLanguage: SupportedLanguage;
   mobileDrawerOpen: boolean;
   mobileMenuOpen: boolean;
   quickTrackInput: string;
@@ -13,10 +14,11 @@ export interface UiState {
 }
 
 const savedTheme = (typeof window !== 'undefined' && (localStorage.getItem('serveway_theme_mode') as ThemeMode)) || 'dark';
+const savedLang = (typeof window !== 'undefined' && (localStorage.getItem('serveway_language') as SupportedLanguage)) || 'en';
 
 const initialState: UiState = {
-  language: 'en',
-  currentLanguage: 'en',
+  language: savedLang,
+  currentLanguage: savedLang,
   mobileDrawerOpen: false,
   mobileMenuOpen: false,
   quickTrackInput: '',
@@ -27,7 +29,7 @@ export const uiSlice = createSlice({
   name: 'ui',
   initialState,
   reducers: {
-    setLanguage: (state, action: PayloadAction<any>) => {
+    setLanguage: (state, action: PayloadAction<SupportedLanguage>) => {
       state.language = action.payload;
       state.currentLanguage = action.payload;
     },

@@ -94,7 +94,7 @@ export const OfficeLocations: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <WhatsAppIcon fontSize="small" className="text-emerald-400" />
             <a
-              href="https://wa.me/14439622122"
+              href={`https://wa.me/${selectedOffice.phone.replace(/\D/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-emerald-400 font-semibold hover:underline flex items-center gap-1.5"
@@ -104,7 +104,7 @@ export const OfficeLocations: React.FC = () => {
           </div>
           <div className="flex items-center gap-2.5">
             <EmailIcon fontSize="small" className="text-sky-400" />
-            <a href="mailto:chicagohq88@gmail.com" className="text-sky-400 font-semibold hover:underline">
+            <a href={`mailto:${selectedOffice.email}`} className="text-sky-400 font-semibold hover:underline">
               {selectedOffice.email}
             </a>
           </div>
@@ -118,7 +118,7 @@ export const OfficeLocations: React.FC = () => {
           <Button
             fullWidth
             component="a"
-            href="https://wa.me/14439622122"
+            href={`https://wa.me/${selectedOffice.phone.replace(/\D/g, '')}`}
             target="_blank"
             rel="noopener noreferrer"
             variant="contained"
@@ -131,7 +131,7 @@ export const OfficeLocations: React.FC = () => {
               '&:hover': { backgroundColor: '#128C7E' },
             }}
           >
-            Chat on WhatsApp (+1 443 962-2122)
+            Chat on WhatsApp ({selectedOffice.phone})
           </Button>
         </div>
       </div>

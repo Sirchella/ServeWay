@@ -1,3 +1,4 @@
+import axios from 'axios';
 import type { Shipment } from '@/types';
 
 const MOCK_SHIPMENTS: Record<string, Shipment> = {
@@ -8,14 +9,19 @@ const MOCK_SHIPMENTS: Record<string, Shipment> = {
     estimatedDelivery: 'Aug 10, 2026, 14:00 CET',
     serviceType: 'Priority Air Freight & Telematics Escort',
     status: 'In Transit',
+    customsStatus: 'Submitted',
     weightKg: 1250,
     dimensions: '120 x 80 x 160 cm',
     carrier: 'Boeing 747-8F Air Cargo Charter',
     sender: 'Global BioPharma Corp (Chicago, USA)',
     recipient: 'EuroMed Logistics Hub (Hamburg, DE)',
+    routeProgress: 52,
+    speedLabel: '540 kts • 36,000 ft',
+    originCoordinates: { lat: 41.974, lng: -87.907, code: 'ORD' },
+    destinationCoordinates: { lat: 53.551, lng: 9.993, code: 'HAM' },
     liveCoordinates: {
-      lat: 42.854,
-      lng: -35.211,
+      lat: 47.76,
+      lng: -38.95,
       locationName: 'Mid-Atlantic Altitude Corridor (36,000 ft)',
     },
     timeline: [
@@ -74,11 +80,16 @@ const MOCK_SHIPMENTS: Record<string, Shipment> = {
     estimatedDelivery: 'Aug 18, 2026, 10:30 SGT',
     serviceType: 'Ocean Freight FCL Container',
     status: 'In Transit',
+    customsStatus: 'Cleared',
     weightKg: 18400,
     dimensions: '20ft High-Cube Maritime Reefer',
     carrier: 'Container Vessel Poseidon IX',
     sender: 'Nordic Industrial Supplies (Rotterdam, NL)',
     recipient: 'Pacific Rim Trade Alliance (Singapore)',
+    routeProgress: 44,
+    speedLabel: '18.5 kts • Heading 118°',
+    originCoordinates: { lat: 51.924, lng: 4.477, code: 'RTM' },
+    destinationCoordinates: { lat: 1.352, lng: 103.819, code: 'SIN' },
     liveCoordinates: {
       lat: 12.451,
       lng: 43.689,
@@ -113,11 +124,16 @@ const MOCK_SHIPMENTS: Record<string, Shipment> = {
     estimatedDelivery: 'Aug 06, 2026, 17:00 CET',
     serviceType: 'Electric Van Last-Mile Express',
     status: 'Out for Delivery',
+    customsStatus: 'Cleared',
     weightKg: 14.5,
     dimensions: '40 x 30 x 25 cm',
     carrier: 'ServeWay EV Van #209',
     sender: 'Luxe Fashion House (Paris, FR)',
     recipient: 'Mme. Claire Dubois',
+    routeProgress: 82,
+    speedLabel: '34 km/h • 4 stops away',
+    originCoordinates: { lat: 49.009, lng: 2.547, code: 'CDG' },
+    destinationCoordinates: { lat: 48.846, lng: 2.293, code: 'PAR' },
     liveCoordinates: {
       lat: 48.856,
       lng: 2.352,
@@ -154,65 +170,102 @@ const MOCK_SHIPMENTS: Record<string, Shipment> = {
       },
     ],
   },
+  'SW-900112-DEL': {
+    trackingNumber: 'SW-900112-DEL',
+    origin: 'Singapore Changi Cargo Hub (SIN)',
+    destination: 'Tokyo Haneda Distribution Center (HND)',
+    estimatedDelivery: 'Delivered Aug 05, 2026, 09:42 JST',
+    serviceType: 'Priority Air Freight & Cold Chain',
+    status: 'Delivered',
+    customsStatus: 'Cleared',
+    weightKg: 420,
+    dimensions: '100 x 80 x 100 cm',
+    carrier: 'ServeWay Air Charter SW-318',
+    sender: 'Pacific BioTech Labs (Singapore)',
+    recipient: 'Kanto Medical Supply (Tokyo, JP)',
+    routeProgress: 100,
+    speedLabel: '0 kts • Arrived at Gate',
+    originCoordinates: { lat: 1.364, lng: 103.991, code: 'SIN' },
+    destinationCoordinates: { lat: 35.549, lng: 139.779, code: 'HND' },
+    proofOfDelivery: {
+      podId: 'POD-900112',
+      signedBy: 'K. Takahashi',
+      deliveredAt: 'Aug 05, 2026 - 09:42 JST',
+      dropOffLocation: 'Tokyo Haneda Receiving Bay #2 (Cold Vault)',
+      conditionNote: 'Seal intact • Cold chain maintained at +3.1°C',
+    },
+    liveCoordinates: {
+      lat: 35.549,
+      lng: 139.779,
+      locationName: 'Tokyo Haneda Receiving Bay #2',
+    },
+    timeline: [
+      {
+        id: 'del-1',
+        title: 'Order Placed & Cold-Chain Sealed',
+        location: 'Singapore Changi Gate #7',
+        timestamp: 'Aug 03, 2026 - 16:00 SGT',
+        description: 'Temp logger calibrated at +2°C to +4°C.',
+        status: 'Order Placed',
+        completed: true,
+      },
+      {
+        id: 'del-2',
+        title: 'Air Charter Departed',
+        location: 'Changi International Airport',
+        timestamp: 'Aug 03, 2026 - 22:15 SGT',
+        description: 'Loaded on flight SW-318.',
+        status: 'In Transit',
+        completed: true,
+      },
+      {
+        id: 'del-3',
+        title: 'Out for Final Delivery',
+        location: 'Tokyo Bay EV Depot',
+        timestamp: 'Aug 05, 2026 - 07:30 JST',
+        description: 'Dispatched via EV Refrigerated Van #108.',
+        status: 'Out for Delivery',
+        completed: true,
+      },
+      {
+        id: 'del-4',
+        title: 'Delivered & Proof of Delivery Signed',
+        location: 'Kanto Medical Supply (Tokyo)',
+        timestamp: 'Aug 05, 2026 - 09:42 JST',
+        description: 'Signed by K. Takahashi • POD #POD-900112 • Cold chain intact (+3.1°C).',
+        status: 'Delivered',
+        completed: true,
+        current: true,
+      },
+    ],
+  },
 };
 
 export const fetchShipmentByTrackingNumber = async (trackingNumber: string): Promise<Shipment> => {
-  // Simulate network delay
-  await new Promise((res) => setTimeout(res, 350));
-
   const normalized = trackingNumber.trim().toUpperCase();
+
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await axios.get<Shipment>(`/api/shipments/${encodeURIComponent(normalized)}`, {
+        timeout: 2500,
+      });
+      return res.data;
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 404) {
+        const msg = (err.response.data as { error?: string })?.error;
+        throw new Error(msg || `No shipment found matching "${normalized}".`, { cause: err });
+      }
+      // Backend offline — fall through to local mock data
+    }
+  }
+
+  await new Promise((res) => setTimeout(res, 250));
 
   if (MOCK_SHIPMENTS[normalized]) {
     return MOCK_SHIPMENTS[normalized];
   }
 
-  // Fallback: Dynamically generate realistic tracking record for any input!
-  return {
-    trackingNumber: normalized,
-    origin: 'Global Logistics Hub Gateway',
-    destination: 'Destination Receiving Facility',
-    estimatedDelivery: 'Aug 12, 2026, 12:00 CET',
-    serviceType: 'Express Freight & Telematics Tracking',
-    status: 'In Transit',
-    weightKg: 850,
-    dimensions: '100 x 80 x 120 cm',
-    carrier: 'ServeWay Global Express Fleet',
-    sender: 'Enterprise Shipper Account',
-    recipient: 'Verified Receiving Party',
-    liveCoordinates: {
-      lat: 40.712,
-      lng: -74.006,
-      locationName: 'Active Transit Vector Corridor',
-    },
-    timeline: [
-      {
-        id: 'dyn-1',
-        title: 'Shipment Manifest Registered & Sealed',
-        location: 'Origin Gate Center',
-        timestamp: 'Aug 06, 2026 - 08:00 Local',
-        description: 'Automated barcode scanner verified package weigh-in.',
-        status: 'Order Placed',
-        completed: true,
-      },
-      {
-        id: 'dyn-2',
-        title: 'Dispatched to Primary Transit Corridor',
-        location: 'Regional Cargo Gate',
-        timestamp: 'Aug 06, 2026 - 10:30 Local',
-        description: 'Carrier loaded package into sealed freight container.',
-        status: 'In Transit',
-        completed: true,
-        current: true,
-      },
-      {
-        id: 'dyn-3',
-        title: 'Scheduled for Urban Last-Mile Arrival',
-        location: 'Destination Depot',
-        timestamp: 'Estimated Aug 12, 12:00 Local',
-        description: 'Will be assigned to EV urban delivery fleet upon disembarkation.',
-        status: 'Out for Delivery',
-        completed: false,
-      },
-    ],
-  };
+  throw new Error(
+    `No shipment found matching "${normalized}". Please verify your tracking ID or try a sample: SW-849204-US, SW-104928-EU, SW-773019-ASIA, or SW-900112-DEL.`
+  );
 };

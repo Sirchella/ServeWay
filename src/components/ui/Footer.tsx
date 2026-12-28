@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { Container, Typography, Box, TextField, Button, Alert } from '@mui/material';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import SendIcon from '@mui/icons-material/Send';
@@ -13,9 +14,14 @@ export const Footer: React.FC = () => {
   const [subscribed, setSubscribed] = useState(false);
   const themeMode = useAppSelector((state) => state.ui.themeMode);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (email.trim()) {
+      try {
+        await axios.post('/api/newsletter', { email: email.trim() }, { timeout: 2000 });
+      } catch {
+        // Fallback when backend is offline
+      }
       setSubscribed(true);
       setEmail('');
       setTimeout(() => setSubscribed(false), 5000);
@@ -186,9 +192,9 @@ export const Footer: React.FC = () => {
         }`}>
           <span>{t('footer.rights')}</span>
           <div className="flex gap-6">
-            <Link to="/terms" className="hover:underline color-inherit">{t('footer.privacy')}</Link>
-            <Link to="/terms" className="hover:underline color-inherit">{t('footer.tos')}</Link>
-            <Link to="/contact" className="hover:underline color-inherit">{t('footer.support')}</Link>
+            <Link to="/terms#privacy" className="hover:underline text-inherit">{t('footer.privacy')}</Link>
+            <Link to="/terms#tos" className="hover:underline text-inherit">{t('footer.tos')}</Link>
+            <Link to="/contact" className="hover:underline text-inherit">{t('footer.support')}</Link>
           </div>
         </div>
       </Container>

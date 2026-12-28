@@ -1,6 +1,6 @@
-import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
-import { CircularProgress } from '@mui/material';
+import React, { Suspense, lazy, useEffect, Component } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { CircularProgress, Button } from '@mui/material';
 import { MainLayout } from '@/components/views/MainLayout';
 
 const HomePage = lazy(() => import('@/features/home/pages/HomePage').then((m) => ({ default: m.HomePage })));
@@ -20,16 +20,49 @@ const ContactPage = lazy(() => import('@/features/contact/pages/ContactPage').th
 const TermsPage = lazy(() => import('@/features/legal/pages/TermsPage').then((m) => ({ default: m.TermsPage })));
 const AdminPage = lazy(() => import('@/features/admin/pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+};
+
+class RouteErrorBoundary extends Component<{ children: React.ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60dvh] flex flex-col items-center justify-center p-6 text-center gap-4">
+          <p className="text-slate-200 text-sm">A new version of ServeWay was deployed or the connection dropped.</p>
+          <Button variant="contained" onClick={() => window.location.reload()} sx={{ backgroundColor: '#C85A32' }}>
+            Reload Page
+          </Button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const PageLoader = () => (
-  <div className="min-h-[60vh] flex items-center justify-center">
+  <div className="min-h-[60dvh] flex items-center justify-center">
     <CircularProgress sx={{ color: '#C85A32' }} />
   </div>
 );
 
 export const AppRoutes: React.FC = () => {
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Routes>
+    <RouteErrorBoundary>
+      <ScrollToTop />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
         <Route path="/" element={<MainLayout />}>
           <Route index element={<HomePage />} />
           <Route path="tracking" element={<TrackingPage />} />
@@ -50,6 +83,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
-    </Suspense>
+      </Suspense>
+    </RouteErrorBoundary>
   );
 };

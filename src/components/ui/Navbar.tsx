@@ -128,8 +128,8 @@ export const Navbar: React.FC = () => {
             >
               <InputBase
                 sx={{ ml: 1, flex: 1, color: isDark ? '#F8FAFC' : '#0B132B', fontSize: '0.8125rem' }}
-                placeholder={t('nav.trackPlaceholder') || 'Track shipment ID...'}
-                inputProps={{ 'aria-label': t('nav.trackPlaceholder') || 'Track shipment ID' }}
+                placeholder={t('nav.trackPlaceholder', 'Track shipment ID...')}
+                inputProps={{ 'aria-label': t('nav.trackPlaceholder', 'Track shipment ID') }}
                 value={quickTrack}
                 onChange={(e) => setQuickTrack(e.target.value)}
               />

@@ -191,10 +191,11 @@ export const Footer: React.FC = () => {
           isDark ? 'border-slate-800/80 text-slate-500' : 'border-slate-200 text-slate-500'
         }`}>
           <span>{t('footer.rights')}</span>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-4 sm:gap-6">
             <Link to="/terms#privacy" className="hover:underline text-inherit">{t('footer.privacy')}</Link>
             <Link to="/terms#tos" className="hover:underline text-inherit">{t('footer.tos')}</Link>
             <Link to="/contact" className="hover:underline text-inherit">{t('footer.support')}</Link>
+            <Link to="/admin" className="hover:underline text-inherit">Admin Portal</Link>
           </div>
         </div>
       </Container>

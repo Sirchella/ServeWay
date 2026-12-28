@@ -7,6 +7,8 @@ import { readDb, writeDb, SEED_SHIPMENTS } from './db.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
 const PORT = Number(process.env.PORT || 4000);
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@servewayy.com';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'ServeWayAdmin2026!';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -82,9 +84,64 @@ export function createAppServer() {
         });
       }
 
-      if (pathname === '/api/shipments' && req.method === 'GET') {
+      if (pathname === '/api/admin/login' && req.method === 'POST') {
+        const body = await readBody(req);
+        if (body.email === ADMIN_EMAIL && body.password === ADMIN_PASSWORD) {
+          return sendJson(res, 200, {
+            token: `sw-admin-${Buffer.from(`${ADMIN_EMAIL}:${Date.now()}`).toString('base64')}`,
+            admin: { email: ADMIN_EMAIL, name: 'ServeWay Operations Admin', role: 'Dispatcher Admin' },
+          });
+        }
+        return sendJson(res, 401, { error: 'Invalid admin email or password.' });
+      }
+
+      if (pathname === '/api/shipments') {
         const db = readDb();
-        return sendJson(res, 200, Object.values(db.shipments));
+        if (req.method === 'GET') {
+          return sendJson(res, 200, Object.values(db.shipments));
+        }
+        if (req.method === 'POST') {
+          const body = await readBody(req);
+          const trackingNumber = (
+            body.trackingNumber || `SW-${Math.floor(100000 + Math.random() * 900000)}-US`
+          ).toUpperCase();
+          const newShipment = {
+            trackingNumber,
+            origin: body.origin || 'Chicago O’Hare Cargo Gate (ORD)',
+            destination: body.destination || 'Hamburg Maritime Terminal (HAM)',
+            estimatedDelivery: body.estimatedDelivery || '2 - 4 Business Days',
+            serviceType: body.serviceType || 'Priority Air Freight',
+            status: body.status || 'Order Placed',
+            customsStatus: body.customsStatus || 'Pending',
+            weightKg: Number(body.weightKg) || 120,
+            dimensions: body.dimensions || '100 x 80 x 80 cm',
+            carrier: body.carrier || 'ServeWay Global Fleet',
+            sender: body.sender || 'Verified Shipper',
+            recipient: body.recipient || 'Verified Recipient',
+            routeProgress: Number(body.routeProgress ?? 10),
+            totalDurationMinutes: Number(body.totalDurationMinutes) || 300,
+            totalStops: Number(body.totalStops) || 12,
+            speedLabel: 'Manifest Registered',
+            originCoordinates: { lat: 41.974, lng: -87.907, code: 'ORG' },
+            destinationCoordinates: { lat: 53.551, lng: 9.993, code: 'DST' },
+            liveCoordinates: { lat: 41.974, lng: -87.907, locationName: body.origin || 'Origin Gate' },
+            timeline: [
+              {
+                id: `evt-${Date.now()}`,
+                title: 'Shipment Created by Dispatch Admin',
+                location: body.origin || 'Origin Hub',
+                timestamp: `Today • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+                description: 'Manifest generated and tracking number activated.',
+                status: body.status || 'Order Placed',
+                completed: true,
+                current: true,
+              },
+            ],
+          };
+          db.shipments[trackingNumber] = newShipment;
+          writeDb(db);
+          return sendJson(res, 201, newShipment);
+        }
       }
 
       const shipmentMatch = pathname.match(/^\/api\/shipments\/([^/]+)(?:\/(reset|instructions))?$/);
@@ -111,6 +168,27 @@ export function createAppServer() {
           return sendJson(res, 200, db.shipments[trackingId]);
         }
 
+        if (req.method === 'PATCH' && !action) {
+          const body = await readBody(req);
+          const s = db.shipments[trackingId];
+          Object.assign(s, body);
+          if (body.status) {
+            s.timeline = (s.timeline || []).map((e) => ({ ...e, current: false }));
+            s.timeline.push({
+              id: `adm-${Date.now()}`,
+              title: `Admin Status Update: ${body.status}`,
+              location: s.liveCoordinates?.locationName || s.destination,
+              timestamp: `Today • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+              description: body.exceptionReason || `Updated by Operations Admin (${s.customsStatus || 'Cleared'})`,
+              status: body.status,
+              completed: body.status !== 'Exception',
+              current: true,
+            });
+          }
+          writeDb(db);
+          return sendJson(res, 200, s);
+        }
+
         if (req.method === 'PATCH' && action === 'instructions') {
           const body = await readBody(req);
           db.shipments[trackingId].deliveryInstructions = body;
@@ -129,6 +207,18 @@ export function createAppServer() {
           writeDb(db);
           return sendJson(res, 201, body);
         }
+      }
+
+      const ticketPatchMatch = pathname.match(/^\/api\/tickets\/([^/]+)$/);
+      if (ticketPatchMatch && req.method === 'PATCH') {
+        const tid = decodeURIComponent(ticketPatchMatch[1]);
+        const body = await readBody(req);
+        const db = readDb();
+        const found = db.tickets.find((t) => t.ticketId === tid);
+        if (!found) return sendJson(res, 404, { error: 'Ticket not found' });
+        found.status = body.status || found.status;
+        writeDb(db);
+        return sendJson(res, 200, found);
       }
 
       if (pathname === '/api/tickets') {

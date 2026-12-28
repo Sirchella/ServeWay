@@ -245,6 +245,15 @@ const MOCK_SHIPMENTS: Record<string, Shipment> = {
   },
 };
 
+export const getLocalCustomShipments = (): Record<string, Shipment> => {
+  if (typeof window === 'undefined') return {};
+  try {
+    return JSON.parse(localStorage.getItem('serveway_custom_shipments') || '{}') as Record<string, Shipment>;
+  } catch {
+    return {};
+  }
+};
+
 export const fetchShipmentByTrackingNumber = async (trackingNumber: string): Promise<Shipment> => {
   const normalized = trackingNumber.trim().toUpperCase();
 
@@ -256,14 +265,23 @@ export const fetchShipmentByTrackingNumber = async (trackingNumber: string): Pro
       return res.data;
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 404) {
+        const localCustom = getLocalCustomShipments();
+        if (localCustom[normalized]) {
+          return localCustom[normalized];
+        }
         const msg = (err.response.data as { error?: string })?.error;
         throw new Error(msg || `No shipment found matching "${normalized}".`, { cause: err });
       }
-      // Backend offline — fall through to local mock data
+      // Backend offline — fall through to local mock & custom data
     }
   }
 
   await new Promise((res) => setTimeout(res, 250));
+
+  const localCustom = getLocalCustomShipments();
+  if (localCustom[normalized]) {
+    return localCustom[normalized];
+  }
 
   if (MOCK_SHIPMENTS[normalized]) {
     return MOCK_SHIPMENTS[normalized];
@@ -272,4 +290,8 @@ export const fetchShipmentByTrackingNumber = async (trackingNumber: string): Pro
   throw new Error(
     `No shipment found matching "${normalized}". Please verify your tracking ID or try a sample: SW-849204-US, SW-104928-EU, SW-773019-ASIA, or SW-900112-DEL.`
   );
+};
+
+export const getAllSeededShipments = (): Shipment[] => {
+  return Object.values({ ...MOCK_SHIPMENTS, ...getLocalCustomShipments() });
 };

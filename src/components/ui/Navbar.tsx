@@ -72,15 +72,15 @@ export const Navbar: React.FC = () => {
         zIndex: 1200,
       }}
     >
-      <Container maxWidth="xl">
-        <Toolbar disableGutters className="py-2 sm:py-2.5 flex items-center justify-between gap-2">
+      <Container maxWidth="xl" sx={{ px: { xs: 1.5, sm: 3 } }}>
+        <Toolbar disableGutters className="py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-2">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2 sm:gap-3 group text-decoration-none min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#C85A32] flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform">
-              <LocalShippingIcon fontSize="medium" />
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 group text-decoration-none shrink-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#C85A32] flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform">
+              <LocalShippingIcon fontSize="small" />
             </div>
-            <div className="min-w-0">
-              <span className={`font-editorial text-lg sm:text-2xl font-bold tracking-tight block leading-tight truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <div>
+              <span className={`font-editorial text-base sm:text-2xl font-bold tracking-tight block leading-tight whitespace-nowrap ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 ServeWay
               </span>
               <span className="hidden sm:block text-[10px] uppercase tracking-widest text-[#C85A32] font-semibold">
@@ -178,7 +178,7 @@ export const Navbar: React.FC = () => {
           </Box>
 
           {/* Mobile Drawer Hamburger Trigger */}
-          <Box sx={{ display: { xs: 'flex', lg: 'none' }, alignItems: 'center', gap: 1 }}>
+          <Box sx={{ display: { xs: 'flex', lg: 'none' }, alignItems: 'center', gap: 0.75, shrink: 0 }}>
             <IconButton
               onClick={() => dispatch(toggleThemeMode())}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -188,18 +188,18 @@ export const Navbar: React.FC = () => {
                 border: '1px solid',
                 borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(11, 19, 43, 0.12)',
                 borderRadius: '8px',
-                p: 0.8,
+                p: 0.65,
               }}
             >
-              {isDark ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+              {isDark ? <LightModeIcon sx={{ fontSize: 18 }} /> : <DarkModeIcon sx={{ fontSize: 18 }} />}
             </IconButton>
             <LanguageSwitcher />
             <IconButton
               color="inherit"
               aria-label="open drawer"
-              edge="start"
+              edge="end"
               onClick={handleDrawerToggle}
-              sx={{ ml: 0.5, color: isDark ? '#F8FAFC' : '#0B132B' }}
+              sx={{ p: 0.65, color: isDark ? '#F8FAFC' : '#0B132B' }}
             >
               <MenuIcon />
             </IconButton>

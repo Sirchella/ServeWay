@@ -94,7 +94,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ initialService }) => {
 
   return (
     <Paper className="p-6 md:p-8 rounded-2xl border border-slate-800 glass-panel">
-      <Typography variant="h3" className="font-editorial text-2xl font-bold text-white mb-6">
+      <Typography variant="h3" sx={{ mb: 3 }} className="font-editorial text-2xl font-bold text-white">
         {t('quote.title')}
       </Typography>
 

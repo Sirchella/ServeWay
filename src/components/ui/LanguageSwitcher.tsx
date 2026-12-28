@@ -52,15 +52,16 @@ export const LanguageSwitcher: React.FC = () => {
         aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
-        startIcon={<LanguageIcon fontSize="small" className="text-[#C85A32]" />}
+        startIcon={<LanguageIcon fontSize="small" className="text-[#C85A32] hidden sm:inline-block" />}
         endIcon={<ExpandMoreIcon fontSize="small" />}
         sx={{
           color: themeMode === 'dark' ? '#F8FAFC' : '#0B132B',
           fontWeight: 600,
-          fontSize: '0.8125rem',
+          fontSize: { xs: '0.75rem', sm: '0.8125rem' },
           textTransform: 'none',
-          py: 0.8,
-          px: 1.5,
+          minWidth: 0,
+          py: { xs: 0.55, sm: 0.8 },
+          px: { xs: 1, sm: 1.5 },
           borderRadius: '8px',
           border: '1px solid',
           borderColor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(11, 19, 43, 0.12)',

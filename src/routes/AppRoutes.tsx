@@ -27,20 +27,40 @@ const ScrollToTop: React.FC = () => {
   return null;
 };
 
-class RouteErrorBoundary extends Component<{ children: React.ReactNode }, { hasError: boolean }> {
+class RouteErrorBoundary extends Component<
+  { children: React.ReactNode },
+  { hasError: boolean; errorMsg: string }
+> {
   constructor(props: { children: React.ReactNode }) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, errorMsg: '' };
   }
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, errorMsg: error?.message || 'Unexpected render error' };
   }
   render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-[60dvh] flex flex-col items-center justify-center p-6 text-center gap-4">
-          <p className="text-slate-200 text-sm">A new version of ServeWay was deployed or the connection dropped.</p>
-          <Button variant="contained" onClick={() => window.location.reload()} sx={{ backgroundColor: '#C85A32' }}>
+          <p className="text-slate-200 text-sm">Something went wrong loading this view.</p>
+          {this.state.errorMsg && (
+            <code className="text-xs text-rose-300 bg-slate-900/80 border border-slate-800 px-3 py-2 rounded-lg max-w-md break-all">
+              {this.state.errorMsg}
+            </code>
+          )}
+          <Button
+            variant="contained"
+            onClick={() => {
+              try {
+                localStorage.removeItem('serveway_saved_quotes');
+                localStorage.removeItem('serveway_tracking_history');
+              } catch {
+                // ignore
+              }
+              window.location.reload();
+            }}
+            sx={{ backgroundColor: '#C85A32' }}
+          >
             Reload Page
           </Button>
         </div>

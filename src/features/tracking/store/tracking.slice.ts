@@ -18,7 +18,8 @@ const loadHistory = (): string[] => {
   if (typeof window === 'undefined') return defaults;
   try {
     const raw = localStorage.getItem('serveway_tracking_history');
-    return raw ? (JSON.parse(raw) as string[]) : defaults;
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : defaults;
   } catch {
     return defaults;
   }

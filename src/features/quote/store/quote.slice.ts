@@ -25,7 +25,10 @@ const loadSavedQuotes = (): QuoteResult[] => {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem('serveway_saved_quotes');
-    return raw ? (JSON.parse(raw) as QuoteResult[]) : [];
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed)
+      ? parsed.filter((q): q is QuoteResult => Boolean(q && q.quoteId && q.breakdown && typeof q.totalAmount === 'number'))
+      : [];
   } catch {
     return [];
   }

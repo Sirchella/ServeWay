@@ -46,7 +46,12 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({ timeline }) 
       </Typography>
 
       {/* Stepper Timeline */}
-      <div className="relative ps-6 space-y-8 before:absolute before:start-3.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-700/60">
+      <div className="relative ps-10 space-y-8">
+        <div
+          aria-hidden="true"
+          className="absolute top-3 bottom-3 w-0.5 bg-slate-700/60"
+          style={{ insetInlineStart: '0.875rem' }}
+        />
         {steps.map((step, idx) => {
           const isPassed = idx <= currentStep;
           const isCurrent = idx === currentStep;
@@ -55,7 +60,8 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({ timeline }) 
             <div key={idx} className="relative flex items-start gap-4 group">
               {/* Dot */}
               <div
-                className={`absolute -start-7.5 top-1 w-7 h-7 rounded-full flex items-center justify-center border text-xs transition-all ${
+                style={{ insetInlineStart: '-2.5rem' }}
+                className={`absolute top-1 w-7 h-7 rounded-full flex items-center justify-center border text-xs transition-all ${
                   isPassed
                     ? 'bg-[#C85A32] text-white border-[#C85A32] shadow-[0_0_12px_rgba(200,90,50,0.5)]'
                     : isDark

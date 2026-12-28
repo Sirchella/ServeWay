@@ -1,8 +1,10 @@
 import React from 'react';
 import { Accordion, AccordionSummary, AccordionDetails, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { useTranslation } from 'react-i18next';
 
 export const FaqAccordion: React.FC = () => {
+  const { t } = useTranslation();
   const faqs = [
     {
       q: 'How frequently are real-time GPS telemetry updates refreshed?',
@@ -25,7 +27,7 @@ export const FaqAccordion: React.FC = () => {
   return (
     <div className="mt-12">
       <Typography variant="h3" className="font-editorial text-2xl font-bold text-white text-center mb-8">
-        Frequently Asked Questions
+        {t('contact.faqTitle')}
       </Typography>
 
       <div className="max-w-3xl mx-auto space-y-3">

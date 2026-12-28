@@ -45,7 +45,7 @@ export const HeroSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
           {/* Left Column: Headlines & Quick Tracking Search */}
-          <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
+          <div className="lg:col-span-7 space-y-8 text-center lg:text-start">
             
             {/* Operational Glass Pill Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/80 text-xs font-semibold tracking-wide text-slate-200 backdrop-blur-md shadow-lg">
@@ -82,10 +82,11 @@ export const HeroSection: React.FC = () => {
                 }}
               >
                 <div className="flex items-center flex-1 px-3 w-full">
-                  <SearchIcon className="text-[#C85A32] mr-3" />
+                  <SearchIcon className="text-[#C85A32] me-3" />
                   <InputBase
                     fullWidth
                     placeholder={t('hero.trackInputPlaceholder')}
+                    inputProps={{ 'aria-label': t('hero.trackInputPlaceholder') }}
                     value={trackingNumber}
                     onChange={(e) => setTrackingNumber(e.target.value)}
                     sx={{ color: '#F8FAFC', fontSize: '0.95rem' }}

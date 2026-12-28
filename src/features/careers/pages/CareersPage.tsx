@@ -7,6 +7,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
+import { useTranslation } from 'react-i18next';
 
 interface JobPosition {
   id: string;
@@ -72,6 +73,7 @@ const POSITIONS: JobPosition[] = [
 const DEPARTMENTS = ['All', 'Engineering', 'Customs & Compliance', 'Operations', 'Enterprise Sales'];
 
 export const CareersPage: React.FC = () => {
+  const { t } = useTranslation();
   const [selectedJob, setSelectedJob] = useState<JobPosition | null>(null);
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('All');
@@ -136,13 +138,13 @@ export const CareersPage: React.FC = () => {
       <Container maxWidth="xl" className="relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-xs uppercase tracking-widest text-[#C85A32] font-bold block mb-2">
-            Build the Next Generation of Supply Chains
+            {t('careers.badge')}
           </span>
           <Typography variant="h1" className="font-editorial text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
-            Careers at ServeWay Logistics
+            {t('careers.title')}
           </Typography>
           <Typography variant="body1" className="text-slate-300 text-sm sm:text-base">
-            We are hiring engineers, maritime specialists, customs directors, and fleet managers to build zero-emission intelligent freight systems worldwide.
+            {t('careers.subtitle')}
           </Typography>
         </div>
 
@@ -223,7 +225,7 @@ export const CareersPage: React.FC = () => {
                     '&:hover': { backgroundColor: '#B54D27' },
                   }}
                 >
-                  Apply Now
+                  {t('careers.applyNow')}
                 </Button>
               </Paper>
             ))
@@ -254,7 +256,7 @@ export const CareersPage: React.FC = () => {
                 <div>
                   <span className="text-xs text-[#C85A32] font-bold block">{selectedJob.department} • {selectedJob.location}</span>
                   <Typography variant="h5" className="font-editorial text-xl font-bold text-white">
-                    Apply for {selectedJob.title}
+                    {t('careers.applyTitle')} {selectedJob.title}
                   </Typography>
                 </div>
                 <Button onClick={handleCloseModal} aria-label="Close modal" sx={{ color: '#94A3B8', minWidth: 'auto' }}>
@@ -266,9 +268,9 @@ export const CareersPage: React.FC = () => {
                 {appliedRef ? (
                   <div className="py-8 text-center space-y-3">
                     <CheckCircleIcon className="text-emerald-400 text-5xl" />
-                    <h3 className="text-lg font-bold text-white">Application Received!</h3>
+                    <h3 className="text-lg font-bold text-white">{t('careers.receivedTitle')}</h3>
                     <p className="text-xs font-mono text-[#C85A32]">Reference ID: {appliedRef}</p>
-                    <p className="text-sm text-slate-300">Our talent acquisition team will review your profile within 48 hours.</p>
+                    <p className="text-sm text-slate-300">{t('careers.receivedSub')}</p>
                   </div>
                 ) : (
                   <div className="space-y-4 pt-2">
@@ -283,14 +285,14 @@ export const CareersPage: React.FC = () => {
                     <form onSubmit={handleApply} id="career-form" className="space-y-4">
                       <TextField
                         fullWidth
-                        label="Full Legal Name *"
+                        label={t('careers.fullName')}
                         required
                         value={formState.fullName}
                         onChange={(e) => setFormState({ ...formState, fullName: e.target.value })}
                       />
                       <TextField
                         fullWidth
-                        label="Email Address *"
+                        label={t('careers.email')}
                         type="email"
                         required
                         value={formState.email}
@@ -298,7 +300,7 @@ export const CareersPage: React.FC = () => {
                       />
                       <TextField
                         fullWidth
-                        label="LinkedIn / Portfolio URL"
+                        label={t('careers.linkedin')}
                         value={formState.portfolio}
                         onChange={(e) => setFormState({ ...formState, portfolio: e.target.value })}
                       />
@@ -324,7 +326,7 @@ export const CareersPage: React.FC = () => {
                         fullWidth
                         multiline
                         rows={3}
-                        label="Cover Letter Summary *"
+                        label={t('careers.coverLetter')}
                         required
                         value={formState.coverLetter}
                         onChange={(e) => setFormState({ ...formState, coverLetter: e.target.value })}
@@ -342,10 +344,10 @@ export const CareersPage: React.FC = () => {
                 ) : (
                   <>
                     <Button onClick={handleCloseModal} sx={{ color: '#94A3B8' }}>
-                      Cancel
+                      {t('careers.cancel')}
                     </Button>
                     <Button type="submit" form="career-form" variant="contained" sx={{ backgroundColor: '#C85A32', fontWeight: 600 }}>
-                      Submit Candidate Profile
+                      {t('careers.submitCandidate')}
                     </Button>
                   </>
                 )}

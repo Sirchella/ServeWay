@@ -3,6 +3,7 @@ import { Container, Typography, Paper, Chip, Button, Dialog, DialogTitle, Dialog
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
 import DownloadIcon from '@mui/icons-material/Download';
+import { useTranslation } from 'react-i18next';
 
 interface Article {
   id: string;
@@ -56,6 +57,7 @@ const ARTICLES: Article[] = [
 const CATEGORIES = ['All', 'Maritime Telemetry', 'EV Fleets', 'Trade Regulations'];
 
 export const InsightsPage: React.FC = () => {
+  const { t } = useTranslation();
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [category, setCategory] = useState('All');
 
@@ -87,13 +89,13 @@ export const InsightsPage: React.FC = () => {
       <Container maxWidth="xl" className="relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-xs uppercase tracking-widest text-[#C85A32] font-bold block mb-2">
-            Market Intelligence & Trade Reports
+            {t('insights.badge')}
           </span>
           <Typography variant="h1" className="font-editorial text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3">
-            ServeWay Logistics Insights
+            {t('insights.title')}
           </Typography>
           <Typography variant="body1" className="text-slate-300 text-sm sm:text-base">
-            Stay informed on international trade regulations, maritime port indexes, and sustainable freight technology.
+            {t('insights.subtitle')}
           </Typography>
         </div>
 
@@ -145,7 +147,7 @@ export const InsightsPage: React.FC = () => {
                 endIcon={<ArrowForwardIcon fontSize="small" />}
                 sx={{ color: '#C85A32', p: 0, justifyContent: 'flex-start', fontWeight: 600 }}
               >
-                Read Full Report
+                {t('insights.readFull')}
               </Button>
             </Paper>
           ))}
@@ -202,7 +204,7 @@ export const InsightsPage: React.FC = () => {
                   Download Report
                 </Button>
                 <Button onClick={() => setSelectedArticle(null)} variant="contained" sx={{ backgroundColor: '#C85A32' }}>
-                  Close Report
+                  {t('insights.close')}
                 </Button>
               </DialogActions>
             </>

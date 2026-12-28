@@ -6,8 +6,10 @@ import SpeedIcon from '@mui/icons-material/Speed';
 import SecurityIcon from '@mui/icons-material/Security';
 import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturing';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { useTranslation } from 'react-i18next';
 
 export const AboutPage: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const milestones = [
@@ -39,13 +41,13 @@ export const AboutPage: React.FC = () => {
         {/* Editorial Brand Header */}
         <div className="max-w-3xl mx-auto text-center mb-16">
           <span className="text-xs uppercase tracking-widest text-[#C85A32] font-bold block mb-2">
-            Pioneering Precision Logistics
+            {t('about.badge')}
           </span>
           <Typography variant="h1" className="font-editorial text-4xl sm:text-5xl font-bold text-white mb-6 leading-tight">
-            Connecting Global Trade through Tech & Telematics
+            {t('about.title')}
           </Typography>
           <Typography variant="body1" className="text-slate-300 text-base sm:text-lg leading-relaxed mb-6">
-            ServeWay Logistics was built on a single directive: eliminate supply chain opacity. Today, we orchestrate seamless air, ocean, and last-mile freight across 220+ countries.
+            {t('about.subtitle')}
           </Typography>
         </div>
 
@@ -65,7 +67,7 @@ export const AboutPage: React.FC = () => {
         {/* Growth Timeline */}
         <div className="max-w-4xl mx-auto mb-20">
           <Typography variant="h2" className="font-editorial text-3xl font-bold text-white text-center mb-10">
-            16-Year Milestone Journey
+            {t('about.journeyTitle')}
           </Typography>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -82,7 +84,7 @@ export const AboutPage: React.FC = () => {
         {/* Leadership Team */}
         <div className="max-w-4xl mx-auto mb-20">
           <Typography variant="h2" className="font-editorial text-3xl font-bold text-white text-center mb-10">
-            Executive Leadership
+            {t('about.leadershipTitle')}
           </Typography>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
@@ -101,10 +103,10 @@ export const AboutPage: React.FC = () => {
         {/* Bottom CTA Banner */}
         <Paper className="p-8 md:p-12 rounded-2xl border border-slate-800 text-center max-w-4xl mx-auto glass-panel">
           <Typography variant="h3" className="font-editorial text-3xl font-bold text-white mb-4">
-            Ready to Partner with ServeWay?
+            {t('about.ctaTitle')}
           </Typography>
           <p className="text-slate-300 text-sm max-w-xl mx-auto mb-8">
-            Explore our global logistics hub network or join our growing engineering team building zero-emission freight technology.
+            {t('about.ctaSub')}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button
@@ -120,21 +122,21 @@ export const AboutPage: React.FC = () => {
               onClick={() => navigate('/quote')}
               sx={{ borderColor: 'rgba(255, 255, 255, 0.25)', color: '#FFF', py: 1.2, px: 3, fontWeight: 600, '&:hover': { borderColor: '#C85A32', backgroundColor: 'rgba(200, 90, 50, 0.1)' } }}
             >
-              Request Enterprise Quote
+              {t('hero.requestQuote')}
             </Button>
             <Button
               variant="outlined"
               onClick={() => navigate('/locations')}
               sx={{ borderColor: 'rgba(255, 255, 255, 0.2)', color: '#FFF', py: 1.2, px: 3, fontWeight: 600, '&:hover': { borderColor: '#C85A32', backgroundColor: 'rgba(200, 90, 50, 0.1)' } }}
             >
-              Explore Hub Locations
+              {t('about.exploreHubs')}
             </Button>
             <Button
               variant="outlined"
               onClick={() => navigate('/careers')}
               sx={{ borderColor: 'rgba(255, 255, 255, 0.2)', color: '#FFF', py: 1.2, px: 3, fontWeight: 600, '&:hover': { borderColor: '#C85A32', backgroundColor: 'rgba(200, 90, 50, 0.1)' } }}
             >
-              Join Careers Team
+              {t('about.joinTeam')}
             </Button>
           </div>
         </Paper>

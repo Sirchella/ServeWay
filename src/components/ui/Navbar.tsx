@@ -30,7 +30,7 @@ import { toggleThemeMode } from '@/store/ui.slice';
 import { searchShipment } from '@/features/tracking/store/tracking.slice';
 
 export const Navbar: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const themeMode = useAppSelector((state) => state.ui.themeMode);
@@ -58,6 +58,7 @@ export const Navbar: React.FC = () => {
     { label: t('nav.tracking'), path: '/tracking' },
     { label: t('nav.services'), path: '/services' },
     { label: t('nav.quote'), path: '/quote' },
+    { label: t('footer.hubs', 'Global Hubs'), path: '/locations' },
     { label: t('nav.about'), path: '/about' },
     { label: t('nav.contact'), path: '/contact' },
   ];
@@ -178,13 +179,27 @@ export const Navbar: React.FC = () => {
 
           {/* Mobile Drawer Hamburger Trigger */}
           <Box sx={{ display: { xs: 'flex', lg: 'none' }, alignItems: 'center', gap: 1 }}>
+            <IconButton
+              onClick={() => dispatch(toggleThemeMode())}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              size="small"
+              sx={{
+                color: isDark ? '#F8FAFC' : '#0B132B',
+                border: '1px solid',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(11, 19, 43, 0.12)',
+                borderRadius: '8px',
+                p: 0.8,
+              }}
+            >
+              {isDark ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+            </IconButton>
             <LanguageSwitcher />
             <IconButton
               color="inherit"
               aria-label="open drawer"
               edge="start"
               onClick={handleDrawerToggle}
-              sx={{ ml: 1, color: isDark ? '#F8FAFC' : '#0B132B' }}
+              sx={{ ml: 0.5, color: isDark ? '#F8FAFC' : '#0B132B' }}
             >
               <MenuIcon />
             </IconButton>
@@ -197,7 +212,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Navigation Side Drawer */}
       <Drawer
-        anchor="right"
+        anchor={i18n.language === 'ar' ? 'left' : 'right'}
         open={mobileOpen}
         onClose={handleDrawerToggle}
         slotProps={{
@@ -237,11 +252,12 @@ export const Navbar: React.FC = () => {
           >
             <InputBase
               sx={{ ml: 1, flex: 1, color: isDark ? '#F8FAFC' : '#0B132B', fontSize: '0.875rem' }}
-              placeholder={t('nav.trackPlaceholder') || 'Track shipment ID...'}
+              placeholder={t('nav.trackPlaceholder', 'Track shipment ID...')}
+              inputProps={{ 'aria-label': t('nav.trackPlaceholder', 'Track shipment ID') }}
               value={quickTrack}
               onChange={(e) => setQuickTrack(e.target.value)}
             />
-            <IconButton type="submit" sx={{ p: '6px', color: '#C85A32' }}>
+            <IconButton type="submit" aria-label="Search tracking ID" sx={{ p: '6px', color: '#C85A32' }}>
               <SearchIcon />
             </IconButton>
           </Paper>

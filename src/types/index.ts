@@ -21,6 +21,7 @@ export interface TimelineEvent {
 }
 
 export type CustomsStatus = 'Pending' | 'Submitted' | 'Inspection Hold' | 'Cleared';
+export type SimulationSpeed = 1 | 300 | 600;
 
 export interface ProofOfDelivery {
   podId: string;
@@ -45,6 +46,8 @@ export interface Shipment {
   sender: string;
   recipient: string;
   routeProgress?: number;
+  totalDurationMinutes?: number;
+  totalStops?: number;
   speedLabel?: string;
   originCoordinates?: { lat: number; lng: number; code: string };
   destinationCoordinates?: { lat: number; lng: number; code: string };

@@ -10,16 +10,18 @@ import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '@/store';
 import {
   toggleLiveSimulation,
+  setSimulationSpeed,
   advanceShipmentStage,
   triggerExceptionHold,
   resolveExceptionHold,
   searchShipment,
 } from '../store/tracking.slice';
+import type { SimulationSpeed } from '@/types';
 
 export const LiveSimulationToggle: React.FC = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { isSimulatingLive: isSimulating, currentShipment, activeTrackingNumber } = useAppSelector(
+  const { isSimulatingLive: isSimulating, simulationSpeed, currentShipment, activeTrackingNumber } = useAppSelector(
     (state) => state.tracking
   );
   const themeMode = useAppSelector((state) => state.ui.themeMode);
@@ -68,6 +70,26 @@ export const LiveSimulationToggle: React.FC = () => {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-lg border border-slate-700/60 overflow-hidden text-xs">
+          {([1, 300, 600] as SimulationSpeed[]).map((spd) => (
+            <button
+              key={spd}
+              type="button"
+              onClick={() => dispatch(setSimulationSpeed(spd))}
+              className={`px-2.5 py-1.5 font-mono font-bold transition-colors cursor-pointer ${
+                simulationSpeed === spd
+                  ? 'bg-[#C85A32] text-white'
+                  : isDark
+                  ? 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+              title={spd === 1 ? 'Real-time 1x' : `${spd}x time-compressed simulation`}
+            >
+              {spd}x
+            </button>
+          ))}
+        </div>
+
         <Button
           variant={isSimulating ? 'outlined' : 'contained'}
           size="small"

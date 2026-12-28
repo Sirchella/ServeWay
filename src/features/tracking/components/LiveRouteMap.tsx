@@ -18,6 +18,20 @@ export const LiveRouteMap: React.FC<LiveRouteMapProps> = ({ shipment }) => {
   const isDark = themeMode === 'dark';
 
   const progress = Math.max(0, Math.min(100, shipment.routeProgress ?? 50));
+  const totalMins = shipment.totalDurationMinutes ?? 300;
+  const remainingMins = Math.max(0, Math.round(totalMins * (1 - progress / 100)));
+  const remHours = Math.floor(remainingMins / 60);
+  const remM = remainingMins % 60;
+  const etaCountdown =
+    remainingMins === 0
+      ? 'Arrived'
+      : remHours > 0
+      ? `${remHours}h ${remM}m left`
+      : `${remM}m left`;
+  const stopsLeft =
+    shipment.totalStops && progress < 100
+      ? Math.max(1, Math.round(shipment.totalStops * (1 - progress / 100)))
+      : 0;
   const t = progress / 100;
 
   // Quadratic Bezier curve from (80, 145) -> control (300, 30) -> (520, 145)
@@ -66,6 +80,17 @@ export const LiveRouteMap: React.FC<LiveRouteMapProps> = ({ shipment }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Chip
+            label={`ETA: ${etaCountdown}${stopsLeft > 0 ? ` • ${stopsLeft} stops away` : ''}`}
+            size="small"
+            sx={{
+              bgcolor: 'rgba(200, 90, 50, 0.15)',
+              color: '#FF8C61',
+              fontWeight: 700,
+              fontFamily: 'monospace',
+              fontSize: '0.72rem',
+            }}
+          />
           {shipment.speedLabel && (
             <Chip
               label={shipment.speedLabel}

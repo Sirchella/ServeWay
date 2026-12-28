@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type { Shipment } from '@/types';
+import type { Shipment, SimulationSpeed } from '@/types';
 import { fetchShipmentByTrackingNumber } from '../api/tracking.api';
 
 interface TrackingState {
@@ -9,6 +9,7 @@ interface TrackingState {
   isLoading: boolean;
   error: string | null;
   isSimulatingLive: boolean;
+  simulationSpeed: SimulationSpeed;
   searchHistory: string[];
 }
 
@@ -29,6 +30,7 @@ const initialState: TrackingState = {
   isLoading: false,
   error: null,
   isSimulatingLive: false,
+  simulationSpeed: 600,
   searchHistory: loadHistory(),
 };
 
@@ -59,6 +61,9 @@ export const trackingSlice = createSlice({
     toggleLiveSimulation: (state) => {
       state.isSimulatingLive = !state.isSimulatingLive;
     },
+    setSimulationSpeed: (state, action: PayloadAction<SimulationSpeed>) => {
+      state.simulationSpeed = action.payload;
+    },
     appendSimulatedPing: (state) => {
       const s = state.currentShipment;
       if (!s || s.status === 'Delivered' || s.status === 'Exception') {
@@ -66,7 +71,11 @@ export const trackingSlice = createSlice({
         return;
       }
       const prevProgress = s.routeProgress ?? 40;
-      const nextProgress = Math.min(100, prevProgress + 10);
+      const totalMins = s.totalDurationMinutes ?? 300;
+      // Each 3s real-time tick advances (3 * simulationSpeed / 60) simulated minutes
+      const simMinutesStep = (3 * state.simulationSpeed) / 60;
+      const progressStep = Math.max(0.2, (simMinutesStep / totalMins) * 100);
+      const nextProgress = Math.min(100, Number((prevProgress + progressStep).toFixed(1)));
       s.routeProgress = nextProgress;
 
       if (s.originCoordinates && s.destinationCoordinates) {
@@ -249,6 +258,7 @@ export const trackingSlice = createSlice({
 export const {
   setActiveTrackingNumber,
   toggleLiveSimulation,
+  setSimulationSpeed,
   appendSimulatedPing,
   advanceShipmentStage,
   triggerExceptionHold,

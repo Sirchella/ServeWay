@@ -235,10 +235,40 @@ export const trackingSlice = createSlice({
       })
       .addCase(searchShipment.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.currentShipment = action.payload;
-        state.activeTrackingNumber = action.payload.trackingNumber;
-        if (!state.searchHistory.includes(action.payload.trackingNumber)) {
-          state.searchHistory.unshift(action.payload.trackingNumber);
+        const s = { ...action.payload };
+        if (s.launchedAt && s.totalDurationMinutes && s.status !== 'Exception' && s.status !== 'Delivered') {
+          const elapsedMins = Math.max(0, (Date.now() - Date.parse(s.launchedAt)) / 60000);
+          const computed = Math.min(100, Math.max(0, Number(((elapsedMins / s.totalDurationMinutes) * 100).toFixed(1))));
+          s.routeProgress = computed;
+          if (s.originCoordinates && s.destinationCoordinates) {
+            const t = computed / 100;
+            s.liveCoordinates = {
+              lat: Number((s.originCoordinates.lat + (s.destinationCoordinates.lat - s.originCoordinates.lat) * t).toFixed(3)),
+              lng: Number((s.originCoordinates.lng + (s.destinationCoordinates.lng - s.originCoordinates.lng) * t).toFixed(3)),
+              locationName: computed >= 100 ? s.destination : `En-route (${computed}% of ${Math.round((s.totalDurationMinutes / 60) * 10) / 10}h window)`,
+            };
+          }
+          if (computed >= 100) {
+            s.status = 'Delivered';
+            s.customsStatus = 'Cleared';
+            s.proofOfDelivery = s.proofOfDelivery || {
+              podId: `POD-${Math.floor(100000 + Math.random() * 900000)}`,
+              signedBy: s.recipient,
+              deliveredAt: `Completed • ${new Date(Date.parse(s.launchedAt) + s.totalDurationMinutes * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+              dropOffLocation: s.destination,
+              conditionNote: 'Delivered on schedule • Electronic POD verified',
+            };
+          } else if (computed >= 75) {
+            s.status = 'Out for Delivery';
+            s.customsStatus = 'Cleared';
+          } else if (computed >= 15) {
+            s.status = 'In Transit';
+          }
+        }
+        state.currentShipment = s;
+        state.activeTrackingNumber = s.trackingNumber;
+        if (!state.searchHistory.includes(s.trackingNumber)) {
+          state.searchHistory.unshift(s.trackingNumber);
           if (state.searchHistory.length > 5) {
             state.searchHistory.pop();
           }

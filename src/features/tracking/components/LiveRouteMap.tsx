@@ -80,6 +80,18 @@ export const LiveRouteMap: React.FC<LiveRouteMapProps> = ({ shipment }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {shipment.launchedAt && (
+            <Chip
+              label={`Launched: ${new Date(shipment.launchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+              size="small"
+              sx={{
+                bgcolor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(11,19,43,0.06)',
+                color: isDark ? '#CBD5E1' : '#334155',
+                fontFamily: 'monospace',
+                fontSize: '0.72rem',
+              }}
+            />
+          )}
           <Chip
             label={`ETA: ${etaCountdown}${stopsLeft > 0 ? ` • ${stopsLeft} stops away` : ''}`}
             size="small"

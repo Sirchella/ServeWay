@@ -46,6 +46,7 @@ export interface Shipment {
   sender: string;
   recipient: string;
   routeProgress?: number;
+  launchedAt?: string;
   totalDurationMinutes?: number;
   totalStops?: number;
   speedLabel?: string;

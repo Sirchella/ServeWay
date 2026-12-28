@@ -105,21 +105,26 @@ export function createAppServer() {
           const trackingNumber = (
             body.trackingNumber || `SW-${Math.floor(100000 + Math.random() * 900000)}-US`
           ).toUpperCase();
+          const totalDurationMinutes = Number(body.totalDurationMinutes) || 300;
+          const launchedAt = body.launchedAt || new Date().toISOString();
+          const elapsedMins = Math.max(0, (Date.now() - Date.parse(launchedAt)) / 60000);
+          const initialProgress = Math.min(100, Math.max(0, Number(((elapsedMins / totalDurationMinutes) * 100).toFixed(1))));
           const newShipment = {
             trackingNumber,
             origin: body.origin || 'Chicago O’Hare Cargo Gate (ORD)',
             destination: body.destination || 'Hamburg Maritime Terminal (HAM)',
-            estimatedDelivery: body.estimatedDelivery || '2 - 4 Business Days',
+            estimatedDelivery: body.estimatedDelivery || `${Math.round((totalDurationMinutes / 60) * 10) / 10}h from launch`,
             serviceType: body.serviceType || 'Priority Air Freight',
-            status: body.status || 'Order Placed',
-            customsStatus: body.customsStatus || 'Pending',
+            status: initialProgress >= 100 ? 'Delivered' : initialProgress >= 75 ? 'Out for Delivery' : initialProgress >= 15 ? 'In Transit' : (body.status || 'Order Placed'),
+            customsStatus: initialProgress >= 75 ? 'Cleared' : (body.customsStatus || 'Pending'),
             weightKg: Number(body.weightKg) || 120,
             dimensions: body.dimensions || '100 x 80 x 80 cm',
             carrier: body.carrier || 'ServeWay Global Fleet',
             sender: body.sender || 'Verified Shipper',
             recipient: body.recipient || 'Verified Recipient',
-            routeProgress: Number(body.routeProgress ?? 10),
-            totalDurationMinutes: Number(body.totalDurationMinutes) || 300,
+            launchedAt,
+            routeProgress: body.routeProgress !== undefined ? Number(body.routeProgress) : initialProgress,
+            totalDurationMinutes,
             totalStops: Number(body.totalStops) || 12,
             speedLabel: 'Manifest Registered',
             originCoordinates: { lat: 41.974, lng: -87.907, code: 'ORG' },

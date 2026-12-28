@@ -74,6 +74,11 @@ export const AdminPage: React.FC = () => {
   const [quotes, setQuotes] = useState<QuoteResult[]>([]);
   const [applications, setApplications] = useState<ApplicationRecord[]>([]);
 
+  const toLocalDateTimeInput = (d: Date) => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
   const [createOpen, setCreateOpen] = useState(false);
   const [newShip, setNewShip] = useState({
     trackingNumber: '',
@@ -81,6 +86,8 @@ export const AdminPage: React.FC = () => {
     destination: 'London Heathrow Cargo (LHR)',
     serviceType: 'Priority Air Freight',
     weightKg: 350,
+    durationHours: 5,
+    launchTimeLocal: toLocalDateTimeInput(new Date()),
     sender: 'Acme Pharma Inc.',
     recipient: 'UK MedSupply Ltd.',
   });
@@ -178,21 +185,30 @@ export const AdminPage: React.FC = () => {
       newShip.trackingNumber.trim() || `SW-${Math.floor(100000 + Math.random() * 900000)}-US`
     ).toUpperCase();
 
+    const durationHrs = Math.max(0.25, Number(newShip.durationHours) || 5);
+    const totalDurationMinutes = Math.round(durationHrs * 60);
+    const launchedDate = newShip.launchTimeLocal ? new Date(newShip.launchTimeLocal) : new Date();
+    const launchedAt = Number.isNaN(launchedDate.getTime()) ? new Date().toISOString() : launchedDate.toISOString();
+    const elapsedMins = Math.max(0, (Date.now() - Date.parse(launchedAt)) / 60000);
+    const initialProgress = Math.min(100, Math.max(0, Number(((elapsedMins / totalDurationMinutes) * 100).toFixed(1))));
+    const etaDate = new Date(Date.parse(launchedAt) + totalDurationMinutes * 60000);
+
     const payload: Shipment = {
       trackingNumber,
       origin: newShip.origin,
       destination: newShip.destination,
-      estimatedDelivery: '2 - 4 Business Days',
+      estimatedDelivery: `Est. ${etaDate.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} (${durationHrs}h)`,
       serviceType: newShip.serviceType,
-      status: 'Order Placed',
-      customsStatus: 'Pending',
+      status: initialProgress >= 100 ? 'Delivered' : initialProgress >= 75 ? 'Out for Delivery' : initialProgress >= 15 ? 'In Transit' : 'Order Placed',
+      customsStatus: initialProgress >= 75 ? 'Cleared' : 'Pending',
       weightKg: Number(newShip.weightKg) || 100,
       dimensions: '100 x 80 x 80 cm',
       carrier: 'ServeWay Global Fleet',
       sender: newShip.sender,
       recipient: newShip.recipient,
-      routeProgress: 10,
-      totalDurationMinutes: 300,
+      launchedAt,
+      routeProgress: initialProgress,
+      totalDurationMinutes,
       totalStops: 12,
       speedLabel: 'Manifest Registered',
       originCoordinates: { lat: 41.974, lng: -87.907, code: 'ORG' },
@@ -201,10 +217,10 @@ export const AdminPage: React.FC = () => {
       timeline: [
         {
           id: `evt-${Date.now()}`,
-          title: 'Shipment Created by Dispatch Admin',
+          title: 'Shipment Launched by Dispatch Admin',
           location: newShip.origin,
-          timestamp: `Today • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
-          description: 'Manifest generated and tracking number activated.',
+          timestamp: launchedDate.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          description: `Delivery window set to ${durationHrs} hours from launch.`,
           status: 'Order Placed',
           completed: true,
           current: true,
@@ -526,6 +542,26 @@ export const AdminPage: React.FC = () => {
                 <MenuItem value="Electric Van Last-Mile Express">Electric Van Last-Mile Express</MenuItem>
               </TextField>
               <TextField fullWidth type="number" label="Weight (kg)" required value={newShip.weightKg} onChange={(e) => setNewShip({ ...newShip, weightKg: Number(e.target.value) })} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <TextField
+                  fullWidth
+                  type="datetime-local"
+                  label="Launch Time"
+                  required
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  value={newShip.launchTimeLocal}
+                  onChange={(e) => setNewShip({ ...newShip, launchTimeLocal: e.target.value })}
+                />
+                <TextField
+                  fullWidth
+                  type="number"
+                  label="Delivery Duration (Hours)"
+                  required
+                  slotProps={{ htmlInput: { min: 0.5, step: 0.5 } }}
+                  value={newShip.durationHours}
+                  onChange={(e) => setNewShip({ ...newShip, durationHours: Number(e.target.value) })}
+                />
+              </div>
               <TextField fullWidth label="Sender" required value={newShip.sender} onChange={(e) => setNewShip({ ...newShip, sender: e.target.value })} />
               <TextField fullWidth label="Recipient" required value={newShip.recipient} onChange={(e) => setNewShip({ ...newShip, recipient: e.target.value })} />
             </DialogContent>

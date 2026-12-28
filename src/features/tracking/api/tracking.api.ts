@@ -262,7 +262,9 @@ export const fetchShipmentByTrackingNumber = async (trackingNumber: string): Pro
       const res = await axios.get<Shipment>(`/api/shipments/${encodeURIComponent(normalized)}`, {
         timeout: 2500,
       });
-      return res.data;
+      if (res.data && typeof res.data === 'object' && 'trackingNumber' in res.data) {
+        return res.data;
+      }
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 404) {
         const localCustom = getLocalCustomShipments();

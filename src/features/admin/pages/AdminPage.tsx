@@ -93,10 +93,14 @@ export const AdminPage: React.FC = () => {
   });
 
   const loadDashboardData = useCallback(async () => {
-    // Load shipments (API with local fallback)
+    // Load shipments (API with local fallback; guard against SPA HTML rewrites returning string)
     try {
       const res = await axios.get<Shipment[]>('/api/shipments', { timeout: 2000 });
-      setShipments(res.data);
+      if (Array.isArray(res.data)) {
+        setShipments(res.data);
+      } else {
+        setShipments(getAllSeededShipments());
+      }
     } catch {
       setShipments(getAllSeededShipments());
     }
@@ -104,10 +108,15 @@ export const AdminPage: React.FC = () => {
     // Load tickets
     try {
       const res = await axios.get<TicketRecord[]>('/api/tickets', { timeout: 2000 });
-      setTickets(res.data);
+      if (Array.isArray(res.data)) {
+        setTickets(res.data);
+      } else {
+        throw new Error('Non-array response');
+      }
     } catch {
       try {
-        setTickets(JSON.parse(localStorage.getItem('serveway_contact_tickets') || '[]'));
+        const local = JSON.parse(localStorage.getItem('serveway_contact_tickets') || '[]');
+        setTickets(Array.isArray(local) ? local : []);
       } catch {
         setTickets([]);
       }
@@ -116,10 +125,15 @@ export const AdminPage: React.FC = () => {
     // Load quotes
     try {
       const res = await axios.get<QuoteResult[]>('/api/quotes', { timeout: 2000 });
-      setQuotes(res.data);
+      if (Array.isArray(res.data)) {
+        setQuotes(res.data);
+      } else {
+        throw new Error('Non-array response');
+      }
     } catch {
       try {
-        setQuotes(JSON.parse(localStorage.getItem('serveway_saved_quotes') || '[]'));
+        const local = JSON.parse(localStorage.getItem('serveway_saved_quotes') || '[]');
+        setQuotes(Array.isArray(local) ? local : []);
       } catch {
         setQuotes([]);
       }
@@ -128,10 +142,15 @@ export const AdminPage: React.FC = () => {
     // Load applications
     try {
       const res = await axios.get<ApplicationRecord[]>('/api/applications', { timeout: 2000 });
-      setApplications(res.data);
+      if (Array.isArray(res.data)) {
+        setApplications(res.data);
+      } else {
+        throw new Error('Non-array response');
+      }
     } catch {
       try {
-        setApplications(JSON.parse(localStorage.getItem('serveway_job_applications') || '[]'));
+        const local = JSON.parse(localStorage.getItem('serveway_job_applications') || '[]');
+        setApplications(Array.isArray(local) ? local : []);
       } catch {
         setApplications([]);
       }
@@ -154,10 +173,13 @@ export const AdminPage: React.FC = () => {
         { email: email.trim(), password },
         { timeout: 2500 }
       );
-      const sess = { token: res.data.token, email: res.data.admin.email };
-      localStorage.setItem('serveway_admin_session', JSON.stringify(sess));
-      setSession(sess);
-      return;
+      if (res.data && typeof res.data === 'object' && res.data.token && res.data.admin?.email) {
+        const sess = { token: res.data.token, email: res.data.admin.email };
+        localStorage.setItem('serveway_admin_session', JSON.stringify(sess));
+        setSession(sess);
+        return;
+      }
+      throw new Error('Non-JSON response');
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 401) {
         setLoginError('Invalid admin email or password.');
@@ -230,7 +252,11 @@ export const AdminPage: React.FC = () => {
 
     try {
       const res = await axios.post<Shipment>('/api/shipments', payload, { timeout: 2000 });
-      setShipments((prev) => [res.data, ...prev]);
+      if (res.data && typeof res.data === 'object' && 'trackingNumber' in res.data) {
+        setShipments((prev) => [res.data, ...prev]);
+      } else {
+        throw new Error('Non-JSON response');
+      }
     } catch {
       const custom = getLocalCustomShipments();
       custom[trackingNumber] = payload;
@@ -252,7 +278,11 @@ export const AdminPage: React.FC = () => {
         { status, customsStatus, routeProgress },
         { timeout: 2000 }
       );
-      setShipments((prev) => prev.map((s) => (s.trackingNumber === trackingNumber ? res.data : s)));
+      if (res.data && typeof res.data === 'object' && 'trackingNumber' in res.data) {
+        setShipments((prev) => prev.map((s) => (s.trackingNumber === trackingNumber ? res.data : s)));
+        return;
+      }
+      throw new Error('Non-JSON response');
     } catch {
       setShipments((prev) =>
         prev.map((s) => (s.trackingNumber === trackingNumber ? { ...s, status, customsStatus, routeProgress } : s))

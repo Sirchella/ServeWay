@@ -1,24 +1,23 @@
-import React, { Suspense, lazy, useEffect, Component } from 'react';
+import React, { useEffect, Component } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { CircularProgress, Button } from '@mui/material';
+import { Button } from '@mui/material';
 import { MainLayout } from '@/components/views/MainLayout';
-
-const HomePage = lazy(() => import('@/features/home/pages/HomePage').then((m) => ({ default: m.HomePage })));
-const TrackingPage = lazy(() => import('@/features/tracking/pages/TrackingPage').then((m) => ({ default: m.TrackingPage })));
-const ServicesPage = lazy(() => import('@/features/services/pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
-const AirOceanServicePage = lazy(() => import('@/features/services/pages/AirOceanServicePage').then((m) => ({ default: m.AirOceanServicePage })));
-const ExpressServicePage = lazy(() => import('@/features/services/pages/ExpressServicePage').then((m) => ({ default: m.ExpressServicePage })));
-const WarehousingServicePage = lazy(() => import('@/features/services/pages/WarehousingServicePage').then((m) => ({ default: m.WarehousingServicePage })));
-const EVFleetServicePage = lazy(() => import('@/features/services/pages/EVFleetServicePage').then((m) => ({ default: m.EVFleetServicePage })));
-const CustomsServicePage = lazy(() => import('@/features/services/pages/CustomsServicePage').then((m) => ({ default: m.CustomsServicePage })));
-const QuotePage = lazy(() => import('@/features/quote/pages/QuotePage').then((m) => ({ default: m.QuotePage })));
-const LocationsPage = lazy(() => import('@/features/locations/pages/LocationsPage').then((m) => ({ default: m.LocationsPage })));
-const InsightsPage = lazy(() => import('@/features/insights/pages/InsightsPage').then((m) => ({ default: m.InsightsPage })));
-const CareersPage = lazy(() => import('@/features/careers/pages/CareersPage').then((m) => ({ default: m.CareersPage })));
-const AboutPage = lazy(() => import('@/features/about/pages/AboutPage').then((m) => ({ default: m.AboutPage })));
-const ContactPage = lazy(() => import('@/features/contact/pages/ContactPage').then((m) => ({ default: m.ContactPage })));
-const TermsPage = lazy(() => import('@/features/legal/pages/TermsPage').then((m) => ({ default: m.TermsPage })));
-const AdminPage = lazy(() => import('@/features/admin/pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+import { HomePage } from '@/features/home/pages/HomePage';
+import { TrackingPage } from '@/features/tracking/pages/TrackingPage';
+import { ServicesPage } from '@/features/services/pages/ServicesPage';
+import { AirOceanServicePage } from '@/features/services/pages/AirOceanServicePage';
+import { ExpressServicePage } from '@/features/services/pages/ExpressServicePage';
+import { WarehousingServicePage } from '@/features/services/pages/WarehousingServicePage';
+import { EVFleetServicePage } from '@/features/services/pages/EVFleetServicePage';
+import { CustomsServicePage } from '@/features/services/pages/CustomsServicePage';
+import { QuotePage } from '@/features/quote/pages/QuotePage';
+import { LocationsPage } from '@/features/locations/pages/LocationsPage';
+import { InsightsPage } from '@/features/insights/pages/InsightsPage';
+import { CareersPage } from '@/features/careers/pages/CareersPage';
+import { AboutPage } from '@/features/about/pages/AboutPage';
+import { ContactPage } from '@/features/contact/pages/ContactPage';
+import { TermsPage } from '@/features/legal/pages/TermsPage';
+import { AdminPage } from '@/features/admin/pages/AdminPage';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -51,18 +50,11 @@ class RouteErrorBoundary extends Component<{ children: React.ReactNode }, { hasE
   }
 }
 
-const PageLoader = () => (
-  <div className="min-h-[60dvh] flex items-center justify-center">
-    <CircularProgress sx={{ color: '#C85A32' }} />
-  </div>
-);
-
 export const AppRoutes: React.FC = () => {
   return (
     <RouteErrorBoundary>
       <ScrollToTop />
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
+      <Routes>
         <Route path="/" element={<MainLayout />}>
           <Route index element={<HomePage />} />
           <Route path="tracking" element={<TrackingPage />} />
@@ -83,7 +75,6 @@ export const AppRoutes: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
-      </Suspense>
     </RouteErrorBoundary>
   );
 };

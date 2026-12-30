@@ -7,7 +7,7 @@ export const isSupabaseConfigured = (): boolean => Boolean(SUPABASE_URL && SUPAB
 
 const headers = () => ({
   apikey: SUPABASE_KEY,
-  Authorization: `Bearer ${SUPABASE_KEY}`,
+  ...(SUPABASE_KEY.startsWith('eyJ') ? { Authorization: `Bearer ${SUPABASE_KEY}` } : {}),
   'Content-Type': 'application/json',
 });
 

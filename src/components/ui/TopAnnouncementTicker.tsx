@@ -1,5 +1,5 @@
 import React from 'react';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import PhoneIcon from '@mui/icons-material/Phone';
 import EmailIcon from '@mui/icons-material/Email';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -19,9 +19,9 @@ export const TopAnnouncementTicker: React.FC = () => {
     },
     {
       id: 2,
-      icon: <WhatsAppIcon className="text-emerald-400 text-xs" />,
-      text: '24/7 Global Dispatch Desk • WhatsApp: +1 (443) 962-2122',
-      link: 'https://wa.me/14439622122',
+      icon: <PhoneIcon className="text-emerald-400 text-xs" />,
+      text: '24/7 Global Dispatch Desk • +1 (443) 962-2122',
+      link: 'tel:+14439622122',
     },
     {
       id: 3,

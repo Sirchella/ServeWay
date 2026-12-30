@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Container, Typography, Paper, TextField, InputAdornment, Chip, Button } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import PhoneIcon from '@mui/icons-material/Phone';
 import EmailIcon from '@mui/icons-material/Email';
 import WarehouseIcon from '@mui/icons-material/Warehouse';
 import { useTranslation } from 'react-i18next';
@@ -167,14 +167,12 @@ export const LocationsPage: React.FC = () => {
                   <span>{hub.address}</span>
                 </p>
                 <p className="flex items-center gap-2">
-                  <WhatsAppIcon fontSize="small" className="text-emerald-400 shrink-0" />
+                  <PhoneIcon fontSize="small" className="text-emerald-400 shrink-0" />
                   <a
-                    href={`https://wa.me/${hub.phone.replace(/\D/g, '')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={`tel:+${hub.phone.replace(/\D/g, '')}`}
                     className="text-emerald-400 font-semibold hover:underline"
                   >
-                    {hub.phone} (WhatsApp Dispatch)
+                    {hub.phone} (Dispatch Desk)
                   </a>
                 </p>
                 <p className="flex items-center gap-2">
@@ -208,22 +206,20 @@ export const LocationsPage: React.FC = () => {
                 <Button
                   fullWidth
                   component="a"
-                  href={`https://wa.me/${hub.phone.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`tel:+${hub.phone.replace(/\D/g, '')}`}
                   variant="contained"
-                  startIcon={<WhatsAppIcon />}
+                  startIcon={<PhoneIcon />}
                   sx={{
-                    backgroundColor: '#25D366',
+                    backgroundColor: '#C85A32',
                     color: '#FFFFFF',
                     fontWeight: 700,
                     fontSize: '0.8125rem',
                     '&:hover': {
-                      backgroundColor: '#128C7E',
+                      backgroundColor: '#B54D27',
                     },
                   }}
                 >
-                  Chat on WhatsApp ({hub.phone})
+                  Call Dispatch ({hub.phone})
                 </Button>
               </div>
             </Paper>

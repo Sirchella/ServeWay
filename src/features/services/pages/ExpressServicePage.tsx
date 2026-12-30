@@ -3,7 +3,7 @@ import { Container, Typography, Paper, Button, Chip } from '@mui/material';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import PhoneIcon from '@mui/icons-material/Phone';
 import { useNavigate, Link } from 'react-router-dom';
 
 export const ExpressServicePage: React.FC = () => {
@@ -78,14 +78,12 @@ export const ExpressServicePage: React.FC = () => {
           </Button>
           <Button
             component="a"
-            href="https://wa.me/14439622122"
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="contained"
-            startIcon={<WhatsAppIcon />}
-            sx={{ backgroundColor: '#25D366', color: '#FFF', fontWeight: 700, py: 1.5, px: 4, fontSize: '0.95rem', '&:hover': { backgroundColor: '#128C7E' } }}
+            href="tel:+14439622122"
+            variant="outlined"
+            startIcon={<PhoneIcon />}
+            sx={{ borderColor: 'rgba(255,255,255,0.25)', color: '#FFF', fontWeight: 700, py: 1.5, px: 4, fontSize: '0.95rem', '&:hover': { borderColor: '#C85A32', backgroundColor: 'rgba(200, 90, 50, 0.12)' } }}
           >
-            Contact Express Dispatch Desk (+1 443 962-2122)
+            Call Express Dispatch Desk (+1 443 962-2122)
           </Button>
         </div>
       </Container>

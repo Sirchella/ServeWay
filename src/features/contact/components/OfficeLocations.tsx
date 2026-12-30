@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Paper, Typography, Tabs, Tab, Box, Button } from '@mui/material';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import PhoneIcon from '@mui/icons-material/Phone';
 import EmailIcon from '@mui/icons-material/Email';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import type { OfficeLocation } from '@/types';
@@ -96,14 +96,12 @@ export const OfficeLocations: React.FC = () => {
             <span>{selectedOffice.address}</span>
           </div>
           <div className="flex items-center gap-2.5">
-            <WhatsAppIcon fontSize="small" className="text-emerald-400" />
+            <PhoneIcon fontSize="small" className="text-emerald-400" />
             <a
-              href={`https://wa.me/${selectedOffice.phone.replace(/\D/g, '')}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`tel:+${selectedOffice.phone.replace(/\D/g, '')}`}
               className="text-emerald-400 font-semibold hover:underline flex items-center gap-1.5"
             >
-              <span>{selectedOffice.phone} (WhatsApp Dispatch)</span>
+              <span>{selectedOffice.phone} (Dispatch Desk)</span>
             </a>
           </div>
           <div className="flex items-center gap-2.5">
@@ -122,20 +120,18 @@ export const OfficeLocations: React.FC = () => {
           <Button
             fullWidth
             component="a"
-            href={`https://wa.me/${selectedOffice.phone.replace(/\D/g, '')}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={`tel:+${selectedOffice.phone.replace(/\D/g, '')}`}
             variant="contained"
-            startIcon={<WhatsAppIcon />}
+            startIcon={<PhoneIcon />}
             sx={{
-              backgroundColor: '#25D366',
+              backgroundColor: '#C85A32',
               color: '#FFFFFF',
               fontWeight: 700,
               py: 1.2,
-              '&:hover': { backgroundColor: '#128C7E' },
+              '&:hover': { backgroundColor: '#B54D27' },
             }}
           >
-            Chat on WhatsApp ({selectedOffice.phone})
+            Call Dispatch ({selectedOffice.phone})
           </Button>
         </div>
       </div>

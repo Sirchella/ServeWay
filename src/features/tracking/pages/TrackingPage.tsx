@@ -126,14 +126,12 @@ export const TrackingPage: React.FC = () => {
                 action={
                   <Button
                     component="a"
-                    href="https://wa.me/14439622122"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="tel:+14439622122"
                     color="inherit"
                     size="small"
                     variant="outlined"
                   >
-                    Message Dispatch
+                    Call Dispatch
                   </Button>
                 }
               >

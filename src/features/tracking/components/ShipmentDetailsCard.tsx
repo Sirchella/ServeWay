@@ -308,7 +308,7 @@ export const ShipmentDetailsCard: React.FC<ShipmentDetailsCardProps> = ({ shipme
             />
             <TextField
               fullWidth
-              label="Phone / WhatsApp Number (Optional)"
+              label="Phone / SMS Number (Optional)"
               placeholder="+1 (555) 000-0000"
               value={alertPhone}
               onChange={(e) => setAlertPhone(e.target.value)}

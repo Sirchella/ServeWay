@@ -92,6 +92,25 @@ const resolveLocationCoords = (text: string, fallback: { lat: number; lng: numbe
   return { ...fallback, code: derivedCode };
 };
 
+const buildMilestoneEvent = (
+  status: Shipment['status'],
+  title: string,
+  location: string,
+  description: string
+) => {
+  const now = new Date();
+  return {
+    id: `adm-${now.getTime()}`,
+    title,
+    location,
+    timestamp: `Today • ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+    description,
+    status,
+    completed: status !== 'Exception',
+    current: true,
+  };
+};
+
 export const AdminPage: React.FC = () => {
   const themeMode = useAppSelector((state) => state.ui.themeMode);
   const isDark = themeMode === 'dark';
@@ -121,6 +140,13 @@ export const AdminPage: React.FC = () => {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   };
 
+  const [checkpointTarget, setCheckpointTarget] = useState<Shipment | null>(null);
+  const [checkpointForm, setCheckpointForm] = useState({
+    status: 'In Transit' as Shipment['status'],
+    location: '',
+    title: '',
+    description: '',
+  });
   const [createOpen, setCreateOpen] = useState(false);
   const [newShip, setNewShip] = useState({
     trackingNumber: '',
@@ -350,28 +376,60 @@ export const AdminPage: React.FC = () => {
     setNewShip({ ...newShip, trackingNumber: '' });
   };
 
-  const handleUpdateShipmentStatus = async (trackingNumber: string, status: Shipment['status']) => {
-    const customsStatus = status === 'Exception' ? 'Inspection Hold' : status === 'Delivered' ? 'Cleared' : 'Submitted';
-    const routeProgress = status === 'Delivered' ? 100 : status === 'Out for Delivery' ? 85 : status === 'In Transit' ? 55 : 25;
+  const handleUpdateShipmentStatus = async (
+    trackingNumber: string,
+    status: Shipment['status'],
+    customCheckpoint?: { location: string; title: string; description: string }
+  ) => {
+    const customsStatus: Shipment['customsStatus'] =
+      status === 'Exception' ? 'Inspection Hold' : status === 'Delivered' || status === 'Out for Delivery' ? 'Cleared' : 'Submitted';
+    const progressByStatus: Record<Shipment['status'], number> = {
+      'Order Placed': 10,
+      'Picked Up': 25,
+      'In Transit': 55,
+      'Out for Delivery': 85,
+      Delivered: 100,
+      Exception: 50,
+    };
+    const target = shipments.find((s) => s.trackingNumber === trackingNumber);
+    const routeProgress =
+      status === 'Delivered'
+        ? 100
+        : Math.max(target?.routeProgress ?? 0, progressByStatus[status] ?? 50);
 
-    if (isSupabaseConfigured()) {
-      const target = shipments.find((s) => s.trackingNumber === trackingNumber);
-      if (target) {
-        const updated: Shipment = { ...target, status, customsStatus, routeProgress };
-        try {
-          await sbUpsert('shipments', { tracking_number: trackingNumber, data: updated }, 'tracking_number');
-          setShipments((prev) => prev.map((s) => (s.trackingNumber === trackingNumber ? updated : s)));
-          return;
-        } catch {
-          // Fall through
-        }
+    const newEvent = buildMilestoneEvent(
+      status,
+      customCheckpoint?.title?.trim() || `Status Updated: ${status}`,
+      customCheckpoint?.location?.trim() || target?.liveCoordinates?.locationName || target?.destination || 'Transit Hub',
+      customCheckpoint?.description?.trim() || `Updated by Operations Admin (${customsStatus})`
+    );
+
+    const updatedTimeline = [...(target?.timeline || []).map((e) => ({ ...e, current: false })), newEvent];
+
+    if (isSupabaseConfigured() && target) {
+      const updated: Shipment = {
+        ...target,
+        status,
+        customsStatus,
+        routeProgress,
+        liveCoordinates: target.liveCoordinates
+          ? { ...target.liveCoordinates, locationName: newEvent.location }
+          : undefined,
+        timeline: updatedTimeline,
+      };
+      try {
+        await sbUpsert('shipments', { tracking_number: trackingNumber, data: updated }, 'tracking_number');
+        setShipments((prev) => prev.map((s) => (s.trackingNumber === trackingNumber ? updated : s)));
+        return;
+      } catch {
+        // Fall through
       }
     }
 
     try {
       const res = await axios.patch<Shipment>(
         `/api/shipments/${encodeURIComponent(trackingNumber)}`,
-        { status, customsStatus, routeProgress },
+        { status, customsStatus, routeProgress, timeline: updatedTimeline },
         { timeout: 2000 }
       );
       if (res.data && typeof res.data === 'object' && 'trackingNumber' in res.data) {
@@ -381,9 +439,34 @@ export const AdminPage: React.FC = () => {
       throw new Error('Non-JSON response');
     } catch {
       setShipments((prev) =>
-        prev.map((s) => (s.trackingNumber === trackingNumber ? { ...s, status, customsStatus, routeProgress } : s))
+        prev.map((s) =>
+          s.trackingNumber === trackingNumber
+            ? {
+                ...s,
+                status,
+                customsStatus,
+                routeProgress,
+                liveCoordinates: s.liveCoordinates
+                  ? { ...s.liveCoordinates, locationName: newEvent.location }
+                  : undefined,
+                timeline: updatedTimeline,
+              }
+            : s
+        )
       );
     }
+  };
+
+  const handleSaveCheckpoint = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!checkpointTarget) return;
+    await handleUpdateShipmentStatus(checkpointTarget.trackingNumber, checkpointForm.status, {
+      location: checkpointForm.location,
+      title: checkpointForm.title,
+      description: checkpointForm.description,
+    });
+    setCheckpointTarget(null);
+    setCheckpointForm({ status: 'In Transit', location: '', title: '', description: '' });
   };
 
   const handleResolveTicket = async (ticketId: string) => {
@@ -575,14 +658,36 @@ export const AdminPage: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="small"
+                    variant="contained"
+                    sx={{ backgroundColor: '#C85A32', '&:hover': { backgroundColor: '#B54D27' } }}
+                    onClick={() => {
+                      setCheckpointTarget(s);
+                      setCheckpointForm({
+                        status: s.status,
+                        location: s.liveCoordinates?.locationName || s.origin,
+                        title: '',
+                        description: '',
+                      });
+                    }}
+                  >
+                    + Log Milestone
+                  </Button>
+                  <Button size="small" variant="outlined" onClick={() => handleUpdateShipmentStatus(s.trackingNumber, 'Picked Up')}>
+                    Picked Up
+                  </Button>
                   <Button size="small" variant="outlined" onClick={() => handleUpdateShipmentStatus(s.trackingNumber, 'In Transit')}>
                     In Transit
+                  </Button>
+                  <Button size="small" variant="outlined" onClick={() => handleUpdateShipmentStatus(s.trackingNumber, 'Out for Delivery')}>
+                    Out for Delivery
                   </Button>
                   <Button size="small" variant="outlined" color="warning" onClick={() => handleUpdateShipmentStatus(s.trackingNumber, 'Exception')}>
                     Customs Hold
                   </Button>
                   <Button size="small" variant="contained" color="success" onClick={() => handleUpdateShipmentStatus(s.trackingNumber, 'Delivered')}>
-                    Mark Delivered
+                    Delivered
                   </Button>
                 </div>
               </Paper>
@@ -730,6 +835,68 @@ export const AdminPage: React.FC = () => {
               <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
               <Button type="submit" variant="contained" sx={{ backgroundColor: '#C85A32' }}>
                 Create & Activate Tracking
+              </Button>
+            </DialogActions>
+          </form>
+        </Dialog>
+
+        {/* Log Custom Milestone / Checkpoint Modal */}
+        <Dialog
+          open={Boolean(checkpointTarget)}
+          onClose={() => setCheckpointTarget(null)}
+          maxWidth="sm"
+          fullWidth
+          slotProps={{ paper: { sx: { backgroundColor: '#131D3B', color: '#F8FAFC', borderRadius: 3 } } }}
+        >
+          <DialogTitle className="font-editorial font-bold">
+            Log Milestone • {checkpointTarget?.trackingNumber}
+          </DialogTitle>
+          <form onSubmit={handleSaveCheckpoint}>
+            <DialogContent className="space-y-4">
+              <TextField
+                select
+                fullWidth
+                label="Milestone Stage"
+                value={checkpointForm.status}
+                onChange={(e) => setCheckpointForm({ ...checkpointForm, status: e.target.value as Shipment['status'] })}
+              >
+                <MenuItem value="Order Placed">Order Placed</MenuItem>
+                <MenuItem value="Picked Up">Picked Up</MenuItem>
+                <MenuItem value="In Transit">In Transit</MenuItem>
+                <MenuItem value="Out for Delivery">Out for Delivery</MenuItem>
+                <MenuItem value="Delivered">Delivered</MenuItem>
+                <MenuItem value="Exception">Customs Hold (Exception)</MenuItem>
+              </TextField>
+              <TextField
+                fullWidth
+                label="Current Location"
+                placeholder="e.g. Miami Cargo Hub or London Customs Gate"
+                required
+                value={checkpointForm.location}
+                onChange={(e) => setCheckpointForm({ ...checkpointForm, location: e.target.value })}
+              />
+              <TextField
+                fullWidth
+                label="Milestone Title"
+                placeholder="e.g. Arrived at Regional Sorting Facility"
+                required
+                value={checkpointForm.title}
+                onChange={(e) => setCheckpointForm({ ...checkpointForm, title: e.target.value })}
+              />
+              <TextField
+                fullWidth
+                multiline
+                rows={2}
+                label="Details / Note"
+                placeholder="e.g. Cleared customs inspection and loaded onto EV courier."
+                value={checkpointForm.description}
+                onChange={(e) => setCheckpointForm({ ...checkpointForm, description: e.target.value })}
+              />
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setCheckpointTarget(null)}>Cancel</Button>
+              <Button type="submit" variant="contained" sx={{ backgroundColor: '#C85A32' }}>
+                Save Milestone Update
               </Button>
             </DialogActions>
           </form>

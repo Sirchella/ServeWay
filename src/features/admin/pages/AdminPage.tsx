@@ -50,6 +50,47 @@ interface ApplicationRecord {
 const DEMO_ADMIN_EMAIL = 'admin@servewayy.com';
 const DEMO_ADMIN_PASS = 'ServeWayAdmin2026!';
 
+const KNOWN_HUB_COORDS: Record<string, { lat: number; lng: number; code: string }> = {
+  chicago: { lat: 41.974, lng: -87.907, code: 'ORD' },
+  ord: { lat: 41.974, lng: -87.907, code: 'ORD' },
+  'new york': { lat: 40.641, lng: -73.778, code: 'JFK' },
+  jfk: { lat: 40.641, lng: -73.778, code: 'JFK' },
+  london: { lat: 51.47, lng: -0.454, code: 'LHR' },
+  lhr: { lat: 51.47, lng: -0.454, code: 'LHR' },
+  hamburg: { lat: 53.551, lng: 9.993, code: 'HAM' },
+  ham: { lat: 53.551, lng: 9.993, code: 'HAM' },
+  rotterdam: { lat: 51.924, lng: 4.477, code: 'RTM' },
+  rtm: { lat: 51.924, lng: 4.477, code: 'RTM' },
+  paris: { lat: 49.009, lng: 2.547, code: 'CDG' },
+  cdg: { lat: 49.009, lng: 2.547, code: 'CDG' },
+  singapore: { lat: 1.364, lng: 103.991, code: 'SIN' },
+  sin: { lat: 1.364, lng: 103.991, code: 'SIN' },
+  dubai: { lat: 25.253, lng: 55.365, code: 'DXB' },
+  dxb: { lat: 25.253, lng: 55.365, code: 'DXB' },
+  lagos: { lat: 6.577, lng: 3.321, code: 'LOS' },
+  los: { lat: 6.577, lng: 3.321, code: 'LOS' },
+  shanghai: { lat: 31.144, lng: 121.808, code: 'PVG' },
+  pvg: { lat: 31.144, lng: 121.808, code: 'PVG' },
+  tokyo: { lat: 35.549, lng: 139.779, code: 'HND' },
+  hnd: { lat: 35.549, lng: 139.779, code: 'HND' },
+  miami: { lat: 25.795, lng: -80.287, code: 'MIA' },
+  mia: { lat: 25.795, lng: -80.287, code: 'MIA' },
+};
+
+const resolveLocationCoords = (text: string, fallback: { lat: number; lng: number; code: string }) => {
+  const lower = text.toLowerCase();
+  const parenMatch = text.match(/\(([A-Za-z]{3,4})\)/);
+  const derivedCode = parenMatch
+    ? parenMatch[1].toUpperCase()
+    : text.trim().replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || fallback.code;
+  for (const [key, coords] of Object.entries(KNOWN_HUB_COORDS)) {
+    if (lower.includes(key)) {
+      return { ...coords, code: derivedCode };
+    }
+  }
+  return { ...fallback, code: derivedCode };
+};
+
 export const AdminPage: React.FC = () => {
   const themeMode = useAppSelector((state) => state.ui.themeMode);
   const isDark = themeMode === 'dark';
@@ -82,14 +123,14 @@ export const AdminPage: React.FC = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [newShip, setNewShip] = useState({
     trackingNumber: '',
-    origin: 'Chicago O’Hare Cargo Gate (ORD)',
-    destination: 'London Heathrow Cargo (LHR)',
+    origin: '',
+    destination: '',
     serviceType: 'Priority Air Freight',
     weightKg: 350,
     durationHours: 5,
     launchTimeLocal: toLocalDateTimeInput(new Date()),
-    sender: 'Acme Pharma Inc.',
-    recipient: 'UK MedSupply Ltd.',
+    sender: '',
+    recipient: '',
   });
 
   const loadDashboardData = useCallback(async () => {
@@ -214,11 +255,16 @@ export const AdminPage: React.FC = () => {
     const elapsedMins = Math.max(0, (Date.now() - Date.parse(launchedAt)) / 60000);
     const initialProgress = Math.min(100, Math.max(0, Number(((elapsedMins / totalDurationMinutes) * 100).toFixed(1))));
     const etaDate = new Date(Date.parse(launchedAt) + totalDurationMinutes * 60000);
+    const originCoords = resolveLocationCoords(newShip.origin, { lat: 40.712, lng: -74.006, code: 'ORG' });
+    const destCoords = resolveLocationCoords(newShip.destination, { lat: 51.47, lng: -0.454, code: 'DST' });
+    const tFrac = initialProgress / 100;
+    const curLat = Number((originCoords.lat + (destCoords.lat - originCoords.lat) * tFrac).toFixed(3));
+    const curLng = Number((originCoords.lng + (destCoords.lng - originCoords.lng) * tFrac).toFixed(3));
 
     const payload: Shipment = {
       trackingNumber,
-      origin: newShip.origin,
-      destination: newShip.destination,
+      origin: newShip.origin.trim(),
+      destination: newShip.destination.trim(),
       estimatedDelivery: `Est. ${etaDate.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} (${durationHrs}h)`,
       serviceType: newShip.serviceType,
       status: initialProgress >= 100 ? 'Delivered' : initialProgress >= 75 ? 'Out for Delivery' : initialProgress >= 15 ? 'In Transit' : 'Order Placed',
@@ -226,16 +272,16 @@ export const AdminPage: React.FC = () => {
       weightKg: Number(newShip.weightKg) || 100,
       dimensions: '100 x 80 x 80 cm',
       carrier: 'ServeWay Global Fleet',
-      sender: newShip.sender,
-      recipient: newShip.recipient,
+      sender: newShip.sender.trim(),
+      recipient: newShip.recipient.trim(),
       launchedAt,
       routeProgress: initialProgress,
       totalDurationMinutes,
       totalStops: 12,
       speedLabel: 'Manifest Registered',
-      originCoordinates: { lat: 41.974, lng: -87.907, code: 'ORG' },
-      destinationCoordinates: { lat: 51.47, lng: -0.454, code: 'DST' },
-      liveCoordinates: { lat: 41.974, lng: -87.907, locationName: newShip.origin },
+      originCoordinates: originCoords,
+      destinationCoordinates: destCoords,
+      liveCoordinates: { lat: curLat, lng: curLng, locationName: newShip.origin.trim() },
       timeline: [
         {
           id: `evt-${Date.now()}`,
@@ -564,8 +610,33 @@ export const AdminPage: React.FC = () => {
                 value={newShip.trackingNumber}
                 onChange={(e) => setNewShip({ ...newShip, trackingNumber: e.target.value })}
               />
-              <TextField fullWidth label="Origin" required value={newShip.origin} onChange={(e) => setNewShip({ ...newShip, origin: e.target.value })} />
-              <TextField fullWidth label="Destination" required value={newShip.destination} onChange={(e) => setNewShip({ ...newShip, destination: e.target.value })} />
+              <TextField
+                fullWidth
+                label="Origin (Any City, Port, or Address)"
+                placeholder="e.g. Lagos Cargo Terminal (LOS) or Dubai (DXB)"
+                required
+                value={newShip.origin}
+                onChange={(e) => setNewShip({ ...newShip, origin: e.target.value })}
+              />
+              <div className="flex flex-wrap gap-1.5 -mt-2">
+                {['Chicago HQ (ORD)', 'Lagos (LOS)', 'Dubai (DXB)', 'London (LHR)', 'Singapore (SIN)'].map((preset) => (
+                  <Chip
+                    key={preset}
+                    label={preset}
+                    size="small"
+                    onClick={() => setNewShip({ ...newShip, origin: preset })}
+                    sx={{ bgcolor: 'rgba(255,255,255,0.06)', color: '#CBD5E1', fontSize: '0.7rem', cursor: 'pointer' }}
+                  />
+                ))}
+              </div>
+              <TextField
+                fullWidth
+                label="Destination (Any City, Port, or Address)"
+                placeholder="e.g. London Heathrow (LHR) or New York (JFK)"
+                required
+                value={newShip.destination}
+                onChange={(e) => setNewShip({ ...newShip, destination: e.target.value })}
+              />
               <TextField select fullWidth label="Service Type" value={newShip.serviceType} onChange={(e) => setNewShip({ ...newShip, serviceType: e.target.value })}>
                 <MenuItem value="Priority Air Freight">Priority Air Freight</MenuItem>
                 <MenuItem value="Ocean Freight FCL Container">Ocean Freight FCL Container</MenuItem>

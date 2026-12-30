@@ -127,9 +127,9 @@ export function createAppServer() {
             totalDurationMinutes,
             totalStops: Number(body.totalStops) || 12,
             speedLabel: 'Manifest Registered',
-            originCoordinates: { lat: 41.974, lng: -87.907, code: 'ORG' },
-            destinationCoordinates: { lat: 53.551, lng: 9.993, code: 'DST' },
-            liveCoordinates: { lat: 41.974, lng: -87.907, locationName: body.origin || 'Origin Gate' },
+            originCoordinates: body.originCoordinates || { lat: 41.974, lng: -87.907, code: 'ORG' },
+            destinationCoordinates: body.destinationCoordinates || { lat: 53.551, lng: 9.993, code: 'DST' },
+            liveCoordinates: body.liveCoordinates || { lat: 41.974, lng: -87.907, locationName: body.origin || 'Origin Gate' },
             timeline: [
               {
                 id: `evt-${Date.now()}`,

@@ -8,6 +8,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { useTranslation } from 'react-i18next';
+import { isSupabaseConfigured, sbInsert } from '@/lib/supabaseRest';
 
 interface JobPosition {
   id: string;
@@ -107,15 +108,24 @@ export const CareersPage: React.FC = () => {
     e.preventDefault();
     let refId = `SWA-${Math.floor(100000 + Math.random() * 900000)}`;
     if (selectedJob) {
-      try {
-        const res = await axios.post<{ refId: string }>(
-          '/api/applications',
-          { jobId: selectedJob.id, jobTitle: selectedJob.title, ...formState },
-          { timeout: 2500 }
-        );
-        if (res.data?.refId) refId = res.data.refId;
-      } catch {
-        // Fallback to localStorage when backend is offline
+      const appObj = { refId, jobId: selectedJob.id, jobTitle: selectedJob.title, ...formState, submittedAt: new Date().toISOString() };
+      if (isSupabaseConfigured()) {
+        try {
+          await sbInsert('applications', { ref_id: refId, data: appObj });
+        } catch {
+          // ignore
+        }
+      } else {
+        try {
+          const res = await axios.post<{ refId: string }>(
+            '/api/applications',
+            { jobId: selectedJob.id, jobTitle: selectedJob.title, ...formState },
+            { timeout: 2500 }
+          );
+          if (res.data?.refId) refId = res.data.refId;
+        } catch {
+          // Fallback to localStorage when backend is offline
+        }
       }
     }
     if (typeof window !== 'undefined' && selectedJob) {

@@ -25,6 +25,7 @@ import CalculateIcon from '@mui/icons-material/Calculate';
 import WorkIcon from '@mui/icons-material/Work';
 import type { Shipment, QuoteResult } from '@/types';
 import { getAllSeededShipments, getLocalCustomShipments } from '@/features/tracking/api/tracking.api';
+import { isSupabaseConfigured, sbSelect, sbUpsert, sbPatch } from '@/lib/supabaseRest';
 import { useAppSelector } from '@/store';
 
 interface TicketRecord {
@@ -134,6 +135,29 @@ export const AdminPage: React.FC = () => {
   });
 
   const loadDashboardData = useCallback(async () => {
+    if (isSupabaseConfigured()) {
+      try {
+        const [sbShips, sbTickets, sbQuotes, sbApps] = await Promise.all([
+          sbSelect<{ data: Shipment }>('shipments', 'select=data&order=updated_at.desc'),
+          sbSelect<{ data: TicketRecord }>('tickets', 'select=data&order=created_at.desc'),
+          sbSelect<{ data: QuoteResult }>('quotes', 'select=data&order=created_at.desc'),
+          sbSelect<{ data: ApplicationRecord }>('applications', 'select=data&order=created_at.desc'),
+        ]);
+        const seeded = getAllSeededShipments();
+        const sbMap = new Map(sbShips.map((r) => [r.data.trackingNumber, r.data]));
+        for (const s of seeded) {
+          if (!sbMap.has(s.trackingNumber)) sbMap.set(s.trackingNumber, s);
+        }
+        setShipments(Array.from(sbMap.values()));
+        setTickets(sbTickets.map((r) => r.data));
+        setQuotes(sbQuotes.map((r) => r.data));
+        setApplications(sbApps.map((r) => r.data));
+        return;
+      } catch {
+        // Fall through to /api or localStorage
+      }
+    }
+
     // Load shipments (API with local fallback; guard against SPA HTML rewrites returning string)
     try {
       const res = await axios.get<Shipment[]>('/api/shipments', { timeout: 2000 });
@@ -296,6 +320,18 @@ export const AdminPage: React.FC = () => {
       ],
     };
 
+    if (isSupabaseConfigured()) {
+      try {
+        await sbUpsert('shipments', { tracking_number: trackingNumber, data: payload }, 'tracking_number');
+        setShipments((prev) => [payload, ...prev.filter((s) => s.trackingNumber !== trackingNumber)]);
+        setCreateOpen(false);
+        setNewShip({ ...newShip, trackingNumber: '' });
+        return;
+      } catch {
+        // Fall through to /api or localStorage
+      }
+    }
+
     try {
       const res = await axios.post<Shipment>('/api/shipments', payload, { timeout: 2000 });
       if (res.data && typeof res.data === 'object' && 'trackingNumber' in res.data) {
@@ -318,6 +354,20 @@ export const AdminPage: React.FC = () => {
     const customsStatus = status === 'Exception' ? 'Inspection Hold' : status === 'Delivered' ? 'Cleared' : 'Submitted';
     const routeProgress = status === 'Delivered' ? 100 : status === 'Out for Delivery' ? 85 : status === 'In Transit' ? 55 : 25;
 
+    if (isSupabaseConfigured()) {
+      const target = shipments.find((s) => s.trackingNumber === trackingNumber);
+      if (target) {
+        const updated: Shipment = { ...target, status, customsStatus, routeProgress };
+        try {
+          await sbUpsert('shipments', { tracking_number: trackingNumber, data: updated }, 'tracking_number');
+          setShipments((prev) => prev.map((s) => (s.trackingNumber === trackingNumber ? updated : s)));
+          return;
+        } catch {
+          // Fall through
+        }
+      }
+    }
+
     try {
       const res = await axios.patch<Shipment>(
         `/api/shipments/${encodeURIComponent(trackingNumber)}`,
@@ -337,6 +387,16 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleResolveTicket = async (ticketId: string) => {
+    const target = tickets.find((t) => t.ticketId === ticketId);
+    if (isSupabaseConfigured() && target) {
+      try {
+        await sbPatch('tickets', `ticket_id=eq.${encodeURIComponent(ticketId)}`, {
+          data: { ...target, status: 'Resolved' },
+        });
+      } catch {
+        // Fall through
+      }
+    }
     try {
       await axios.patch(`/api/tickets/${encodeURIComponent(ticketId)}`, { status: 'Resolved' }, { timeout: 2000 });
     } catch {

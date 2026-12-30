@@ -1,5 +1,6 @@
 import axios from 'axios';
 import type { Shipment } from '@/types';
+import { isSupabaseConfigured, sbSelect } from '@/lib/supabaseRest';
 
 const MOCK_SHIPMENTS: Record<string, Shipment> = {
   'SW-849204-US': {
@@ -256,6 +257,20 @@ export const getLocalCustomShipments = (): Record<string, Shipment> => {
 
 export const fetchShipmentByTrackingNumber = async (trackingNumber: string): Promise<Shipment> => {
   const normalized = trackingNumber.trim().toUpperCase();
+
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const rows = await sbSelect<{ data: Shipment }>(
+        'shipments',
+        `tracking_number=eq.${encodeURIComponent(normalized)}&select=data`
+      );
+      if (rows.length > 0 && rows[0].data?.trackingNumber) {
+        return rows[0].data;
+      }
+    } catch {
+      // Fall through to /api or local mocks
+    }
+  }
 
   if (typeof window !== 'undefined') {
     try {

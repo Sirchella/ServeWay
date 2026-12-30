@@ -13,6 +13,7 @@ import EditLocationAltIcon from '@mui/icons-material/EditLocationAlt';
 import { useTranslation } from 'react-i18next';
 import type { Shipment } from '@/types';
 import { useAppSelector } from '@/store';
+import { isSupabaseConfigured, sbInsert } from '@/lib/supabaseRest';
 
 interface ShipmentDetailsCardProps {
   shipment: Shipment;
@@ -106,9 +107,17 @@ export const ShipmentDetailsCard: React.FC<ShipmentDetailsCardProps> = ({ shipme
     } catch {
       // ignore
     }
-    axios.post('/api/alerts', payload, { timeout: 2000 }).catch(() => {
-      // ignore offline
-    });
+    if (isSupabaseConfigured()) {
+      sbInsert('alerts', {
+        tracking_number: shipment.trackingNumber,
+        email: payload.email,
+        phone: payload.phone,
+      }).catch(() => {});
+    } else {
+      axios.post('/api/alerts', payload, { timeout: 2000 }).catch(() => {
+        // ignore offline
+      });
+    }
     setAlertsEnabled(true);
     setAlertOpen(false);
     setToastMsg('Proximity & arrival alerts enabled! You will be notified when your package is close by.');

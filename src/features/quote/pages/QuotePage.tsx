@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '@/store';
 import { selectSavedQuote } from '../store/quote.slice';
 import { QuoteForm } from '../components/QuoteForm';
 import { QuoteResultSummary } from '../components/QuoteResultSummary';
+import { isSupabaseConfigured, sbUpsert } from '@/lib/supabaseRest';
 
 export const QuotePage: React.FC = () => {
   const { t } = useTranslation();
@@ -18,6 +19,10 @@ export const QuotePage: React.FC = () => {
 
   useEffect(() => {
     if (!currentResult) return;
+    if (isSupabaseConfigured()) {
+      sbUpsert('quotes', { quote_id: currentResult.quoteId, data: currentResult }, 'quote_id').catch(() => {});
+      return;
+    }
     axios.post('/api/quotes', currentResult, { timeout: 2000 }).catch(() => {
       // Ignore if backend is offline; quote is already persisted in localStorage
     });

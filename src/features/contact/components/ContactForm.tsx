@@ -8,6 +8,7 @@ import SendIcon from '@mui/icons-material/Send';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useTranslation } from 'react-i18next';
 import type { ContactFormData } from '@/types';
+import { isSupabaseConfigured, sbInsert } from '@/lib/supabaseRest';
 
 const DEPARTMENTS = [
   'Global Ocean & Air Freight Charter Desk',
@@ -59,11 +60,20 @@ export const ContactForm: React.FC = () => {
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
       let refId = `SWT-${Math.floor(100000 + Math.random() * 900000)}`;
-      try {
-        const res = await axios.post<{ ticketId: string }>('/api/tickets', values, { timeout: 2500 });
-        if (res.data?.ticketId) refId = res.data.ticketId;
-      } catch {
-        // Fallback to localStorage when backend is offline
+      const ticketObj = { ticketId: refId, ...values, status: 'Open', createdAt: new Date().toISOString() };
+      if (isSupabaseConfigured()) {
+        try {
+          await sbInsert('tickets', { ticket_id: refId, data: ticketObj });
+        } catch {
+          // ignore
+        }
+      } else {
+        try {
+          const res = await axios.post<{ ticketId: string }>('/api/tickets', values, { timeout: 2500 });
+          if (res.data?.ticketId) refId = res.data.ticketId;
+        } catch {
+          // Fallback to localStorage when backend is offline
+        }
       }
       if (typeof window !== 'undefined') {
         try {

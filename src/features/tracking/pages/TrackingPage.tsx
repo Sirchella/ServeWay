@@ -101,7 +101,9 @@ export const TrackingPage: React.FC = () => {
         {error && !isLoading && (
           <div className="max-w-2xl mx-auto mb-8">
             <Alert severity="error" sx={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', color: '#F87171' }}>
-              {error}
+              {typeof error === 'string'
+                ? error
+                : 'No shipment found for this tracking number. Please verify your ID and try again.'}
             </Alert>
           </div>
         )}

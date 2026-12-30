@@ -286,8 +286,16 @@ export const fetchShipmentByTrackingNumber = async (trackingNumber: string): Pro
         if (localCustom[normalized]) {
           return localCustom[normalized];
         }
-        const msg = (err.response.data as { error?: string })?.error;
-        throw new Error(msg || `No shipment found matching "${normalized}".`, { cause: err });
+        if (MOCK_SHIPMENTS[normalized]) {
+          return MOCK_SHIPMENTS[normalized];
+        }
+        const rawError = (err.response.data as { error?: unknown })?.error;
+        const msg = typeof rawError === 'string' ? rawError : undefined;
+        throw new Error(
+          msg ||
+            `No shipment found matching "${normalized}". Please verify your tracking ID or try a sample: SW-849204-US, SW-104928-EU, SW-773019-ASIA, or SW-900112-DEL.`,
+          { cause: err }
+        );
       }
       // Backend offline — fall through to local mock & custom data
     }

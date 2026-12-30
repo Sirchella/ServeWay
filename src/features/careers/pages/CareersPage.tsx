@@ -292,7 +292,7 @@ export const CareersPage: React.FC = () => {
                         ))}
                       </ul>
                     </div>
-                    <form onSubmit={handleApply} id="career-form" className="space-y-4">
+                    <form onSubmit={handleApply} id="career-form" className="flex flex-col gap-4">
                       <TextField
                         fullWidth
                         label={t('careers.fullName')}

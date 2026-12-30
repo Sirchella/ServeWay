@@ -294,7 +294,7 @@ export const ShipmentDetailsCard: React.FC<ShipmentDetailsCardProps> = ({ shipme
       >
         <DialogTitle className="font-editorial font-bold">Get Close-By & Arrival Alerts</DialogTitle>
         <form onSubmit={handleSaveAlerts}>
-          <DialogContent className="space-y-4">
+          <DialogContent className="flex flex-col gap-4" sx={{ pt: '16px !important' }}>
             <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
               Receive a notification when <strong>{shipment.trackingNumber}</strong> is Out for Delivery / close by.
             </p>
@@ -341,7 +341,7 @@ export const ShipmentDetailsCard: React.FC<ShipmentDetailsCardProps> = ({ shipme
       >
         <DialogTitle className="font-editorial font-bold">Delivery Instructions</DialogTitle>
         <form onSubmit={handleSaveInstructions}>
-          <DialogContent className="space-y-4">
+          <DialogContent className="flex flex-col gap-4" sx={{ pt: '16px !important' }}>
             <TextField
               select
               fullWidth

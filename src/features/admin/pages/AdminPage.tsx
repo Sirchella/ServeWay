@@ -518,7 +518,7 @@ export const AdminPage: React.FC = () => {
             </Alert>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} className="flex flex-col gap-4">
             <TextField
               fullWidth
               type="email"
@@ -767,7 +767,7 @@ export const AdminPage: React.FC = () => {
         <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="sm" fullWidth slotProps={{ paper: { sx: { backgroundColor: '#131D3B', color: '#F8FAFC', borderRadius: 3 } } }}>
           <DialogTitle className="font-editorial font-bold">Create New Shipment</DialogTitle>
           <form onSubmit={handleCreateShipment}>
-            <DialogContent className="space-y-4">
+            <DialogContent className="flex flex-col gap-4" sx={{ pt: '16px !important' }}>
               <TextField
                 fullWidth
                 label="Tracking Number (auto-generated if blank)"
@@ -852,7 +852,7 @@ export const AdminPage: React.FC = () => {
             Log Milestone • {checkpointTarget?.trackingNumber}
           </DialogTitle>
           <form onSubmit={handleSaveCheckpoint}>
-            <DialogContent className="space-y-4">
+            <DialogContent className="flex flex-col gap-4" sx={{ pt: '16px !important' }}>
               <TextField
                 select
                 fullWidth

@@ -98,7 +98,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ initialService }) => {
         {t('quote.title')}
       </Typography>
 
-      <form onSubmit={formik.handleSubmit} className="space-y-6">
+      <form onSubmit={formik.handleSubmit} className="flex flex-col gap-6">
         {/* Origin & Destination Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <TextField

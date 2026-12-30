@@ -115,7 +115,7 @@ export const ContactForm: React.FC = () => {
           </div>
         </Alert>
       ) : (
-        <form onSubmit={formik.handleSubmit} className="space-y-5">
+        <form onSubmit={formik.handleSubmit} className="flex flex-col gap-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <TextField
               fullWidth
